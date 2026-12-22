@@ -25,7 +25,7 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 - Bekleyen: ERP demo verisi altı aya doldurulup ekranlar yeniden çekilmeli (Genel Bakış grafiğinde üç ay var; şimdilik kırpım dışında).
 
 - **Canlı önizleme:** https://adn-yazilim-web.pages.dev (içerik panelden/D1’den gelir). Depoya eklenen yeni makale canlı D1’e kendiliğinden girmez; bu makale için `scripts/d1/kurucu-makalesi.sql` push’tan ÖNCE `wrangler d1 execute ... --remote --file` ile çalıştırılır.
-- **Alan adı:** adnyazilim.com (kayıt: Hostinger, DNS: Cloudflare, 2026-12-23). Site bu adrese göre derlenir; `VARSAYILAN_URL` `src/lib/site.ts` içindedir. pages.dev adresi `public/_headers` ile arama motorlarına kapalıdır, öyle kalmalı. E-posta kayıtları (DKIM, autoconfig, autodiscover) Cloudflare’de "DNS only" kalmalı.
+- **Alan adı:** adnyazilim.com (kayıt: Hostinger, DNS: Cloudflare, 2026-12-23). Site bu adrese göre derlenir; `VARSAYILAN_URL` `src/lib/site.ts` içindedir. pages.dev adresi `public/_headers` ile arama motorlarına kapalıdır, öyle kalmalı. E-posta kayıtları (DKIM, autoconfig, autodiscover) Cloudflare’de "DNS only" kalmalı. Resend alan adı doğrulandı (eu-west-1; `send`, `rsend`, `resend._domainkey`): gönderen bildirim@adnyazilim.com, talep bildirimi info@adnyazilim.com. Resend’in "receiving" MX @ kaydı EKLENMEZ (Hostinger postasını keser).
 
 ## Bilinmesi gerekenler
 

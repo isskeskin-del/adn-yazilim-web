@@ -25,7 +25,7 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 - Bekleyen: ERP demo verisi altı aya doldurulup ekranlar yeniden çekilmeli (Genel Bakış grafiğinde üç ay var; şimdilik kırpım dışında).
 
 - **Canlı önizleme:** https://adn-yazilim-web.pages.dev (içerik panelden/D1’den gelir). Depoya eklenen yeni makale canlı D1’e kendiliğinden girmez; bu makale için `scripts/d1/kurucu-makalesi.sql` push’tan ÖNCE `wrangler d1 execute ... --remote --file` ile çalıştırılır.
-- **Alan adı henüz alınmadı** (kullanıcı 2026-12-23’te alacak); site geçici olarak pages.dev adresine göre derlenir. Geçişte: Cloudflare’de Custom domain ekle → `src/lib/site.ts` `VARSAYILAN_URL` değiştir → push. pages.dev adresi `public/_headers` ile arama motorlarına kapalıdır, öyle kalmalı.
+- **Alan adı:** adnyazilim.com (kayıt: Hostinger, DNS: Cloudflare, 2026-12-23). Site bu adrese göre derlenir; `VARSAYILAN_URL` `src/lib/site.ts` içindedir. pages.dev adresi `public/_headers` ile arama motorlarına kapalıdır, öyle kalmalı. E-posta kayıtları (DKIM, autoconfig, autodiscover) Cloudflare’de "DNS only" kalmalı.
 
 ## Bilinmesi gerekenler
 

@@ -63,7 +63,7 @@ Kodda hiçbir sır yoktur; `.env.example` ve `.dev.vars.example` yalnız adları
 
 ## 5. DNS
 
-Pages projesine özel alan adı eklemek (Custom domains) ve alan adının Cloudflare'e taşınması **kullanıcı onayı** gerektirir. Bu iş yapılmadı. Alan adı Cloudflare'de değilse yalnız CNAME (`adnyazilim.com` → `<proje>.pages.dev`) gerekir; ad sunucusu değiştirmek zorunlu değildir ama önerilir.
+Pages projesine özel alan adı eklemek (Custom domains) ve alan adının Cloudflare'e taşınması **kullanıcı onayı** gerektirir. **Yapıldı (2026-12-23, onaylı):** ad sunucuları emily/lamar.ns.cloudflare.com, eski: cosmos/nova.dns-parking.com. Not: çıplak alan adı (`adnyazilim.com`) Pages'e yalnız alan adı Cloudflare bölgesi olunca (ad sunucuları Cloudflare'de) bağlanır; dışarıdaki DNS'te CNAME ile yalnız alt alan adı (`www.adnyazilim.com` → `<proje>.pages.dev`) bağlanabilir. Ad sunucusu taşınmadan önce kurumsal e-posta kayıtları (MX, SPF/TXT, DKIM, DMARC, autodiscover/autoconfig CNAME) yeni bölgede birebir olmalı; alan adı kayıt firmasında DNSSEC açıksa önce kapatılır.
 
 ## 6. Yayın akışı (günlük kullanım)
 

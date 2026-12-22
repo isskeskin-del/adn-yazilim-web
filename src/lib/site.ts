@@ -1,9 +1,9 @@
 // Site genel ayarları. Şirket/iletişim alanları BİLİNMEDİĞİ için null; uydurulmaz.
 // Yayın öncesi doldurulması gerekenler `npm run yayin-kontrol` ile listelenir (scripts/yayin-kontrol.mjs).
 
-/** SİTENİN ADRESİ — tek değişecek yer. Alan adı bağlanınca "https://adnyazilim.com" yapın (2026-12-22: alan adı henüz alınmadı).
+/** SİTENİN ADRESİ — tek değişecek yer (alan adı 2026-12-23 Cloudflare Pages projesine bağlandı).
  *  Canonical, site haritası, paylaşım görselleri ve hukuki metinlerdeki adres buradan gelir. */
-export const VARSAYILAN_URL = "https://adn-yazilim-web.pages.dev";
+export const VARSAYILAN_URL = "https://adnyazilim.com";
 const url = (process.env.NEXT_PUBLIC_SITE_URL || VARSAYILAN_URL).replace(/\/$/, "");
 
 export const SITE = {

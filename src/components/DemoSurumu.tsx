@@ -21,6 +21,7 @@ export function DemoSurumu({ formAyniSayfada = false }: { formAyniSayfada?: bool
           {d.sha256 ? <><dt>SHA-256</dt><dd><code>{d.sha256}</code></dd></> : null}
         </dl>
         <p>Demo talep formunu doldurduğunuzda size özel indirme bağlantısı hemen gösterilir. Bağlantı sınırlı süre ve sınırlı sayıda indirme için geçerlidir.</p>
+        <p>Kurulumdan sonra giriş: kullanıcı adı <strong>demo</strong>, parola <strong>demo</strong>.</p>
         {gida ? <p>Gıda üreticileri için ayrı bir demo hazırladık: formda sektör olarak “Gıda üretimi” seçerseniz örnek gıda fabrikası verileriyle gelen sürümü alırsınız.</p> : null}
         <p className="kucuk">İndirdiğiniz dosyanın bütünlüğünü Windows’ta <code>certutil -hashfile dosya.exe SHA256</code> komutuyla yukarıdaki değerle karşılaştırarak doğrulayabilirsiniz.</p>
         <div className="dugmeler"><a className="dugme" href={formAyniSayfada ? "#demo-formu" : "/adn-erp-demo/#demo-formu"}>Demo indirme bağlantısı al</a></div>

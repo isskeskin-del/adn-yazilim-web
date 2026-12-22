@@ -64,6 +64,7 @@ export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) 
         <h2 className="baslik-3">Demo indirme bağlantınız hazır.</h2>
         <p>ADN ERP {d.surum}{d.dosyaAdi ? ` — ${d.dosyaAdi}` : ""}{d.boyut ? ` (${boyutYaz(d.boyut)})` : ""}</p>
         <div className="dugmeler ust-bosluk-4"><a className="dugme" href={d.url} rel="nofollow noopener">Demoyu indir</a></div>
+        <p className="ust-bosluk-4">Kurulumdan sonra giriş: kullanıcı adı <strong>demo</strong>, parola <strong>demo</strong>.</p>
         <p className="kucuk ust-bosluk-4">Bu bağlantı size özeldir; {son} tarihine kadar ve en fazla {d.azamiIndirme} indirme için geçerlidir. Lütfen başkalarıyla paylaşmayın.{d.eposta ? " Aynı bağlantı e-posta adresinize de gönderildi." : ""}</p>
         {d.sha256 ? <p className="kucuk">SHA-256: <code style={{ wordBreak: "break-all" }}>{d.sha256}</code></p> : null}
         <p>Talebiniz de bize ulaştı; dilerseniz canlı gösterim için size döneceğiz.</p>

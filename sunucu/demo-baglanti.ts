@@ -71,6 +71,8 @@ export async function baglantiEpostala(ortam: Ortam, b: BaglantiBilgisi, alici: 
       "",
       `Sürüm: ADN ERP ${b.surum}${b.dosyaAdi ? ` (${b.dosyaAdi})` : ""}`,
       `Bağlantı ${tarihTr(b.sonGecerlilik)} tarihine kadar ve en fazla ${b.azamiIndirme} indirme için geçerlidir.`,
+      "",
+      "Kurulumdan sonra giriş: kullanıcı adı demo, parola demo",
       ...(b.sha256 ? ["", `Dosya bütünlüğü (SHA-256): ${b.sha256}`, "Windows'ta doğrulamak için: certutil -hashfile <dosya> SHA256"] : []),
       "",
       "Bağlantıyı başkalarıyla paylaşmayın. Bu e-postayı siz istemediyseniz dikkate almayın.",

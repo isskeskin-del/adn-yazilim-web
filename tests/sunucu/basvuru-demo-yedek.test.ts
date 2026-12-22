@@ -267,6 +267,7 @@ describe("ADN ERP demo sürümleri", () => {
       assert.equal(giden.length, 1);
       assert.deepEqual(giden[0]!.to, ["talep.dort@ornek.test"]);
       assert.ok(giden[0]!.text.includes(r.govde.demo.url) && giden[0]!.text.includes("Ayşe Deneme"));
+      assert.match(giden[0]!.text, /kullanıcı adı demo, parola demo/, "giriş bilgisi e-postada");
       assert.match(giden[0]!.subject, /18\.0\.0/);
       basarisiz = true;
       const r2 = await demoTalebi("192.0.2.105", { eposta: "talep.bes@ornek.test" });

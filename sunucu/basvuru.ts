@@ -5,6 +5,7 @@ import type { Ortam } from "./tipler.ts";
 import { IstekHatasi, govdeJson, ipOzeti, json, metin, simdi, yeniId } from "./yanit.ts";
 import { denetimYaz } from "./denetim.ts";
 import { TALEP_TURU_AD, talepDogrula, talepOzeti, type TalepGirdisi } from "../src/lib/talep.ts";
+import { baglantiEpostala, baglantiOlustur, epostaYapilandirildi } from "./demo-baglanti.ts";
 
 export const KVKK_METIN_SURUMU = "2026-12-22";
 export const BASVURU_DURUMLARI = ["yeni", "inceleniyor", "geri-donus-bekleniyor", "tamamlandi", "arsiv"] as const;
@@ -86,6 +87,14 @@ export async function basvuruAl(c: AcikIstek) {
     .bind(id, v.tur, v.ad, v.sirket ?? null, v.eposta, v.telefon ?? null, v.konu ?? null, v.mesaj || null, JSON.stringify(ek), KVKK_METIN_SURUMU, v.pazarlama ? 1 : 0, v.kaynakSayfa ?? null, ip, z.toISOString(), z.toISOString()).run();
   // 2) Bildirim yanıtı geciktirmesin: arka planda.
   c.ctx.waitUntil(bildirimGonder(ortam, id, v, z));
+  // 3) Demo talebi: yayında güncel demo varsa kişiye özel, süreli indirme bağlantısı hemen verilir (ve yapılandırılmışsa e-postalanır).
+  if (v.tur === "demo") {
+    const b = await baglantiOlustur(ortam, id, "form", new URL(istek.url).origin);
+    if (b) {
+      if (epostaYapilandirildi(ortam)) c.ctx.waitUntil(baglantiEpostala(ortam, b, { ad: v.ad, eposta: v.eposta }));
+      return json({ tamam: true, demo: { url: b.url, sonGecerlilik: b.sonGecerlilik, azamiIndirme: b.azamiIndirme, surum: b.surum, dosyaAdi: b.dosyaAdi, boyut: b.boyut, sha256: b.sha256, eposta: epostaYapilandirildi(ortam) } });
+    }
+  }
   return json({ tamam: true });
 }
 
@@ -147,6 +156,7 @@ export async function basvuruAnonimlestir(c: YonetimIstegi) {
   const [r] = await c.ortam.DB.batch([
     c.ortam.DB.prepare(ANONIM).bind(z, z, c.p.id),
     c.ortam.DB.prepare("DELETE FROM basvuru_notlari WHERE basvuru_id = ?").bind(c.p.id),
+    c.ortam.DB.prepare("UPDATE demo_baglantilari SET iptal = COALESCE(iptal, ?) WHERE basvuru_id = ?").bind(z, c.p.id),
   ]);
   if (!r?.meta.changes) throw new IstekHatasi(404, "yok", "Başvuru bulunamadı.");
   await denetimYaz(c.ortam, c.istek, c.k, "basvuru.anonimlestir", "basvuru", c.p.id);
@@ -161,8 +171,9 @@ export async function saklamaTemizle(c: YonetimIstegi) {
   const esik = new Date(Date.now() - ay * 30 * 86_400_000).toISOString();
   // Tek ifadeyle (D1 ücretsiz planda çağrı başına sorgu sayısı sınırlı): önce notlar, sonra kişisel alanlar.
   const z = simdi();
-  const [, r] = await c.ortam.DB.batch([
+  const [, , r] = await c.ortam.DB.batch([
     c.ortam.DB.prepare("DELETE FROM basvuru_notlari WHERE basvuru_id IN (SELECT id FROM basvurular WHERE olusturma < ? AND anonimlestirme IS NULL)").bind(esik),
+    c.ortam.DB.prepare("UPDATE demo_baglantilari SET iptal = COALESCE(iptal, ?) WHERE basvuru_id IN (SELECT id FROM basvurular WHERE olusturma < ? AND anonimlestirme IS NULL)").bind(z, esik),
     c.ortam.DB.prepare(ANONIM.replace("WHERE id = ?", "WHERE olusturma < ? AND anonimlestirme IS NULL")).bind(z, z, esik),
   ]);
   const ids = { length: r?.meta.changes ?? 0 };

@@ -62,7 +62,7 @@ test("iç bağlantılar mevcut dosyalara gider", () => {
       const h = m[1];
       if (h.startsWith("/_next/")) continue;
       // Demo indirme bağlantısı statik dosya değil, Pages Function ucudur (tests/e2e/kabul.mjs S13 canlı denetler); yalnız biçimi doğrulanır.
-      if (h.startsWith("/api/")) { if (!/^\/api\/demo\/indir\/[A-Za-z0-9-]+$/.test(h)) kirik.push(`${s.yol} → ${h}`); continue; }
+      if (h.startsWith("/api/")) { kirik.push(`${s.yol} → ${h} (sitede API bağlantısı olmamalı; demo yalnız kişiye özel bağlantıyla)`); continue; }
       const aday = [path.join(OUT, h), path.join(OUT, h, "index.html"), path.join(OUT, `${h.replace(/\/$/, "")}.html`)];
       if (!aday.some((a) => fs.existsSync(a) && (fs.statSync(a).isFile() || fs.existsSync(path.join(a, "index.html"))))) kirik.push(`${s.yol} → ${h}`);
     }

@@ -14,7 +14,7 @@ export type PaketMakale = { id: string; slug: string; baslik: string; kategoriId
 export type PaketMedya = { id: string; anahtar: string; tur: string; genislik: number | null; yukseklik: number | null; alt_metin: string };
 export type PaketDemo = {
   surum: string; surumTarihi: string; aciklama: string; degisiklikNotlari: string; dosyaAdi: string | null; boyut: number | null;
-  sha256: string | null; guncel: boolean; yayinTarihi: string | null; indirmeUrl: string | null; durum: "yayinda" | "arsiv";
+  sha256: string | null; guncel: boolean; yayinTarihi: string | null; indirilebilir: boolean; durum: "yayinda" | "arsiv";
 };
 export type Paket = {
   surum: number; olusturma: string;

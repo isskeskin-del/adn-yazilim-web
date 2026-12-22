@@ -12,8 +12,8 @@ export default function ErpDemo() {
     <>
       <Kirinti ogeler={[{ ad: "ADN ERP", yol: "/urunler/adn-erp/" }, { ad: "Demo talebi", yol: "/adn-erp-demo/" }]} />
       <SayfaBasi yol="/adn-erp-demo/" etiket="ADN ERP" baslik="Demo talep edin." giris={<p>Sektörünüzü ve kullanıcı sayınızı paylaşın; demo ortamını size uygun modüllerle hazırlayıp canlı gösterim için zaman önerelim.</p>} />
-      <DemoSurumu />
-      <section className="kap bolum--siki">
+      <DemoSurumu formAyniSayfada />
+      <section className="kap bolum--siki" id="demo-formu">
         <div className="form-duzen">
           <TalepFormu tur="demo" />
           <aside className="form-duzen__yan" aria-label="Demo hakkında">

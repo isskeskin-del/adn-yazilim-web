@@ -146,6 +146,16 @@ fs.writeFileSync(DEMO2, Buffer.concat([Buffer.from("PK\u0003\u0004"), crypto.ran
 console.log(`Kabul testi: ${URL_}\n`);
 
 // ================= SENARYOLAR =================
+// Demo formundaki iki seçim kutusu (sektör, kullanıcı sayısı) ilk gerçek seçenekle doldurulur; KVKK onayı işaretlenir.
+const DEMO_SECIMLERI = `(() => {
+  for (const ad of ["sektor", "kullanici"]) {
+    const s = document.querySelector('select[name="' + ad + '"]');
+    s.value = s.options[1].value;
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const k = document.querySelector('input[name="kvkk"]');
+  if (!k.checked) k.click();
+})()`;
 await adim(1, "Yetkisiz kullanıcı yönetim ekranına giremez", async () => {
   await git("/admin/");
   await yolBu("/admin/giris/");
@@ -357,20 +367,34 @@ await adim(12, "SHA-256 doğrulama (tarayıcı özeti = bağımsız hesap = depo
   return `${await ekran("07-demo-dogrulandi")}; SHA-256 ${demoSha.slice(0, 16)}… (Node ile bağımsız hesaplandı) eşleşti, yöntem ${s.dogrulama_yontemi}; doğrulanmamış sürüm yayını 409`;
 });
 
-await adim(13, "Demo yayınlama ve ziyaretçiye güncel sürüm (indirme + SHA başlığı + sayaç)", async () => {
+await adim(13, "Demo yayınlama; demo formu kişiye özel bağlantı verir (indirme + SHA başlığı + sayaç)", async () => {
   await git(`/admin/demo/surum/?id=${DEMO_ID}`);
   await metinVar("Sitede güncel sürüm olarak göster");
   await tikla("Yayınla"); await diyalogOnayla("Yayınla"); await bildirimBekle("Sürüm yayınlandı");
   const g = await (await fetch(`${URL_}/api/demo/guncel`)).json();
   if (g.guncel?.surum !== "18.0.0") throw new Error(JSON.stringify(g));
-  const ind = await fetch(`${URL_}/api/demo/indir/guncel`);
+  if ((await fetch(`${URL_}/api/demo/indir/guncel`)).status !== 404) throw new Error("herkese açık indirme ucu açık");
+  // Ziyaretçi: demo talep formu → ekranda kişiye özel bağlantı
+  await git("/adn-erp-demo/");
+  await bekle(3500); // form bot tuzağı: çok hızlı gönderim reddedilir
+  await doldur("Ad soyad", "Demo Deneme");
+  await doldur("E-posta", "demo.deneme@example.com");
+  await doldur("Şirket", "Kabul Testi Ltd.");
+  await degerlendir(DEMO_SECIMLERI);
+  await hazirla();
+  await degerlendir(`[...document.querySelectorAll("form button[type=submit], form button:not([type])")].find((b) => __e.gorunur(b)).click()`);
+  await bekleKosul(`/Demo indirme bağlantınız hazır/.test(document.body.innerText)`, 15000, "demo bağlantısı");
+  const baglanti = await degerlendir(`[...document.querySelectorAll("a")].find((a) => a.textContent.trim() === "Demoyu indir")?.href`);
+  if (!/\/api\/demo\/baglanti\/[A-Za-z0-9_-]{43}$/.test(baglanti || "")) throw new Error(`bağlantı: ${baglanti}`);
+  const gorsel = await ekran("07b-demo-baglantisi");
+  const ind = await fetch(baglanti);
   const veri = Buffer.from(await ind.arrayBuffer());
   const sha = crypto.createHash("sha256").update(veri).digest("hex");
   if (sha !== demoSha || ind.headers.get("x-adn-sha256") !== demoSha) throw new Error("indirilen dosya özeti uyuşmuyor");
   await bekle(800);
   const s = await api("GET", `/api/yonetim/demo/${DEMO_ID}`, null, await cerezler());
   if (s.j.surum.indirme_sayisi !== 1) throw new Error(`sayaç ${s.j.surum.indirme_sayisi}`);
-  return "/api/demo/guncel → 18.0.0; indirilen dosyanın SHA-256'sı eşleşti; indirme sayacı 1";
+  return `${gorsel}; /api/demo/guncel → 18.0.0; herkese açık indirme 404; formdan kişiye özel bağlantı; indirilen dosyanın SHA-256'sı eşleşti; indirme sayacı 1`;
 });
 
 await adim(14, "Eski sürüm arşivleme ve geri alma (rollback)", async () => {
@@ -384,12 +408,12 @@ await adim(14, "Eski sürüm arşivleme ve geri alma (rollback)", async () => {
   if ((await (await fetch(`${URL_}/api/demo/guncel`)).json()).guncel?.surum !== "18.0.1") throw new Error("güncel 18.0.1 olmadı");
   await git(`/admin/demo/surum/?id=${DEMO_ID}`);
   await tikla("Arşivle"); await diyalogOnayla("Arşivle"); await bildirimBekle("Sürüm arşivlendi");
-  if ((await fetch(`${URL_}/api/demo/indir/${DEMO_ID}`)).status !== 404) throw new Error("arşivdeki sürüm indirilebiliyor");
+  if ((await (await fetch(`${URL_}/api/demo/guncel`)).json()).guncel?.surum !== "18.0.1") throw new Error("arşivlenen sürüm güncel kaldı");
   // Rollback: yeni sürüm sorunlu → arşivden geri al ve güncel yap
   await tikla("Geri al ve güncel yap"); await diyalogOnayla("Geri al"); await bildirimBekle("geri alındı");
   if ((await (await fetch(`${URL_}/api/demo/guncel`)).json()).guncel?.surum !== "18.0.0") throw new Error("rollback başarısız");
   await git("/admin/demo/");
-  return `${await ekran("08-demo-liste")}; 18.0.1 güncel → 18.0.0 arşiv (indirme 404) → geri alındı, güncel 18.0.0`;
+  return `${await ekran("08-demo-liste")}; 18.0.1 güncel → 18.0.0 arşiv (sunulmaz) → geri alındı, güncel 18.0.0`;
 });
 
 await adim(15, "Mobil görünüm (panel ve site)", async () => {
@@ -482,7 +506,8 @@ await adim(20, "Yayın paketi: yalnız yayındaki içerik, anahtarla okunur", as
   const sayfa = j.sayfalar.find((s) => s.yol === "/kabul-testi/");
   const makale = j.makaleler.find((m) => m.slug === MAKALE_SLUG);
   const taslakSizdi = j.sayfalar.some((s) => s.yol === "/yedek-sonrasi/");
-  const guncel = j.demo.find((d) => d.indirmeUrl)?.surum;
+  const guncel = j.demo.find((d) => d.guncel && d.indirilebilir)?.surum;
+  if (JSON.stringify(j.demo).includes("/api/demo/")) throw new Error("pakette indirme adresi var");
   if (!sayfa || !makale || taslakSizdi || guncel !== "18.0.0") throw new Error(JSON.stringify({ sayfa: !!sayfa, makale: !!makale, taslakSizdi, demo: guncel }));
   fs.writeFileSync(path.join(CIKTI, "paket-ozet.json"), JSON.stringify({ sayfa: j.sayfalar.length, makale: j.makaleler.length, medya: j.medya.length, yonlendirme: j.yonlendirmeler.length, demo: j.demo.map((d) => `${d.surum}:${d.durum}`) }, null, 2));
   return `paket: ${j.sayfalar.length} sayfa, ${j.makaleler.length} makale, ${j.medya.length} medya, indirilebilir demo ${guncel}; taslak içerik pakette yok`;

@@ -1,12 +1,12 @@
-// Yönetim panelinde yayınlanmış güncel ADN ERP demo sürümü. Panelde güncel sürüm yoksa hiçbir şey göstermez
-// (sitede olmayan bir indirme bağlantısı ya da sürüm iddiası yer almaz).
+// Yönetim panelinde yayınlanmış güncel ADN ERP demo sürümü. Panelde güncel sürüm yoksa hiçbir şey göstermez.
+// Sitede herkese açık indirme bağlantısı YOKTUR: dosya, demo talep formunu dolduran kişiye verilen kişiye özel, süreli bağlantıyla indirilir.
 import { boyutYaz, demoSurumleri, guncelDemo } from "@/lib/icerik";
 import { tarihYaz } from "@/lib/kaynaklar";
 import { markdownIsle } from "@/lib/markdown";
 
-export function DemoSurumu() {
+export function DemoSurumu({ formAyniSayfada = false }: { formAyniSayfada?: boolean }) {
   const d = guncelDemo();
-  if (!d || !d.indirmeUrl) return null;
+  if (!d || !d.indirilebilir) return null;
   const eski = demoSurumleri().filter((x) => x.surum !== d.surum).slice(0, 5);
   return (
     <section className="kap bolum--siki" aria-labelledby="demo-surum-b">
@@ -19,8 +19,9 @@ export function DemoSurumu() {
           {d.dosyaAdi ? <><dt>Dosya</dt><dd>{d.dosyaAdi}{d.boyut ? ` (${boyutYaz(d.boyut)})` : ""}</dd></> : null}
           {d.sha256 ? <><dt>SHA-256</dt><dd><code>{d.sha256}</code></dd></> : null}
         </dl>
+        <p>Demo talep formunu doldurduğunuzda size özel indirme bağlantısı hemen gösterilir. Bağlantı sınırlı süre ve sınırlı sayıda indirme için geçerlidir.</p>
         <p className="kucuk">İndirdiğiniz dosyanın bütünlüğünü Windows’ta <code>certutil -hashfile dosya.exe SHA256</code> komutuyla yukarıdaki değerle karşılaştırarak doğrulayabilirsiniz.</p>
-        <div className="dugmeler"><a className="dugme" href={d.indirmeUrl} rel="nofollow" download>Demo sürümünü indir</a></div>
+        <div className="dugmeler"><a className="dugme" href={formAyniSayfada ? "#demo-formu" : "/adn-erp-demo/#demo-formu"}>Demo indirme bağlantısı al</a></div>
         {d.degisiklikNotlari ? (
           <details>
             <summary>Bu sürümdeki değişiklikler</summary>

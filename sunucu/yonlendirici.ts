@@ -8,6 +8,7 @@ import * as I from "./icerik.ts";
 import * as M from "./medya.ts";
 import * as B from "./basvuru.ts";
 import * as D from "./demo.ts";
+import * as DB from "./demo-baglanti.ts";
 import * as K from "./kullanicilar.ts";
 import * as Y from "./yayin.ts";
 import * as O from "./ozet.ts";
@@ -24,7 +25,7 @@ export const ROTALAR: Rota[] = [
   // ---- herkese açık ----
   { y: P, yol: "/api/talep", acik: B.basvuruAl },
   { y: G, yol: "/api/demo/guncel", acik: D.demoGuncelAcik },
-  { y: G, yol: "/api/demo/indir/:id", acik: D.demoIndir },
+  { y: G, yol: "/api/demo/baglanti/:belirtec", acik: DB.baglantiIndir }, // kişiye özel, süreli; herkese açık indirme yok
   { y: G, yol: "/api/yayin/paket", acik: Y.paketUcu },          // Bearer YAYIN_OKUMA_ANAHTARI
   { y: G, yol: "/api/yedek/betik", acik: YD.yedekBetikUcu },     // Bearer YEDEK_ANAHTARI
   { y: G, yol: "/api/yonetim/kurulum", acik: K.kurulumDurumu },
@@ -90,6 +91,9 @@ export const ROTALAR: Rota[] = [
   { y: P, yol: "/api/yonetim/basvurular/:id/not", izin: "basvuru", f: B.basvuruNot },
   { y: P, yol: "/api/yonetim/basvurular/:id/anonimlestir", izin: "basvuru", f: B.basvuruAnonimlestir },
   { y: P, yol: "/api/yonetim/basvurular/:id/bildirim", izin: "basvuru", f: B.bildirimYeniden },
+  { y: G, yol: "/api/yonetim/basvurular/:id/demo-baglantilari", izin: "basvuru", f: DB.baglantiListe },
+  { y: P, yol: "/api/yonetim/basvurular/:id/demo-baglantilari", izin: "basvuru", f: DB.baglantiUret },
+  { y: P, yol: "/api/yonetim/demo-baglantilari/:id/iptal", izin: "basvuru", f: DB.baglantiIptal },
 
   // ---- demo ----
   { y: G, yol: "/api/yonetim/demo", izin: "demo", f: D.demoListe },

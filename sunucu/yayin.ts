@@ -44,8 +44,8 @@ export async function yayinPaketi(ortam: Ortam) {
     yonlendirmeler: r(yonlendirmeler),
     ayarlar: Object.fromEntries(r<{ anahtar: string; yayindaki: string }>(ayarlar).map((a) => [a.anahtar, coz(a.yayindaki)])),
     medya: r(medya),
-    // Arşivdeki sürümler yalnız sürüm geçmişinde (indirme bağlantısı olmadan) gösterilir.
-    demo: r<Parameters<typeof demoKamusal>[0]>(demolar).map((d) => ({ ...demoKamusal(d), durum: d.durum, indirmeUrl: d.durum === "yayinda" ? `/api/demo/indir/${d.id}` : null })),
+    // Sitede indirme bağlantısı yoktur: demo dosyası yalnız kişiye özel, süreli bağlantıyla (demo talep formu) indirilir.
+    demo: r<Parameters<typeof demoKamusal>[0]>(demolar).map((d) => ({ ...demoKamusal(d), durum: d.durum, indirilebilir: d.durum === "yayinda" && Boolean(d.dosya_anahtari) })),
   };
 }
 

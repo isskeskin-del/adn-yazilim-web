@@ -7,7 +7,9 @@ import { SECENEKLER, SINIR, TALEP_TURU_AD, talepDogrula, type Hatalar, type Tale
 const TALEP_URL = process.env.NEXT_PUBLIC_TALEP_URL || "/api/talep";
 const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
-type Durum = { tur: "bos" } | { tur: "gonderiliyor" } | { tur: "basarili" } | { tur: "hata"; mesaj: string };
+type DemoBaglantisi = { url: string; sonGecerlilik: string; azamiIndirme: number; surum: string; dosyaAdi: string | null; boyut: number | null; sha256: string | null; eposta: boolean };
+type Durum = { tur: "bos" } | { tur: "gonderiliyor" } | { tur: "basarili"; demo?: DemoBaglantisi } | { tur: "hata"; mesaj: string };
+const boyutYaz = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(2)} GB` : `${Math.max(1, Math.round(b / 1024 ** 2))} MB`);
 type Props = { tur: TalepTuru; turSecimi?: TalepTuru[]; varsayilanHizmet?: string };
 
 export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) {
@@ -44,8 +46,8 @@ export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) 
     setDurum({ tur: "gonderiliyor" });
     try {
       const r = await fetch(TALEP_URL, { method: "POST", headers: { "content-type": "application/json", "x-adn-talep": "1" }, body: JSON.stringify(veri) });
-      const j = (await r.json().catch(() => ({}))) as { tamam?: boolean; alanlar?: Hatalar; mesaj?: string };
-      if (r.ok && j.tamam) { setDurum({ tur: "basarili" }); (e.target as HTMLFormElement).reset(); }
+      const j = (await r.json().catch(() => ({}))) as { tamam?: boolean; alanlar?: Hatalar; mesaj?: string; demo?: DemoBaglantisi };
+      if (r.ok && j.tamam) { setDurum({ tur: "basarili", demo: j.demo }); (e.target as HTMLFormElement).reset(); }
       else if (r.status === 422 && j.alanlar) { setHatalar(j.alanlar); setDurum({ tur: "bos" }); requestAnimationFrame(() => ozetRef.current?.focus()); }
       else setDurum({ tur: "hata", mesaj: j.mesaj || "Talebiniz iletilemedi. Lütfen biraz sonra tekrar deneyin." });
     } catch {
@@ -54,6 +56,20 @@ export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) 
     requestAnimationFrame(() => durumRef.current?.focus());
   }
 
+  if (durum.tur === "basarili" && durum.demo) {
+    const d = durum.demo;
+    const son = new Date(d.sonGecerlilik).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" });
+    return (
+      <div className="form__sonuc" role="status" tabIndex={-1} ref={durumRef}>
+        <h2 className="baslik-3">Demo indirme bağlantınız hazır.</h2>
+        <p>ADN ERP {d.surum}{d.dosyaAdi ? ` — ${d.dosyaAdi}` : ""}{d.boyut ? ` (${boyutYaz(d.boyut)})` : ""}</p>
+        <div className="dugmeler ust-bosluk-4"><a className="dugme" href={d.url} rel="nofollow noopener">Demoyu indir</a></div>
+        <p className="kucuk ust-bosluk-4">Bu bağlantı size özeldir; {son} tarihine kadar ve en fazla {d.azamiIndirme} indirme için geçerlidir. Lütfen başkalarıyla paylaşmayın.{d.eposta ? " Aynı bağlantı e-posta adresinize de gönderildi." : ""}</p>
+        {d.sha256 ? <p className="kucuk">SHA-256: <code style={{ wordBreak: "break-all" }}>{d.sha256}</code></p> : null}
+        <p>Talebiniz de bize ulaştı; dilerseniz canlı gösterim için size döneceğiz.</p>
+      </div>
+    );
+  }
   if (durum.tur === "basarili") {
     return (
       <div className="form__sonuc" role="status" tabIndex={-1} ref={durumRef}>

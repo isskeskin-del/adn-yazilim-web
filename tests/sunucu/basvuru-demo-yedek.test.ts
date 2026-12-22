@@ -3,7 +3,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { GUCLU_PAROLA, Istemci, YEDEK_ANAHTARI, kullaniciEkleVeGir, ortamKur, talepGonder, talepGovdesi, type TestOrtami, yoneticiKur } from "./yardimci.ts";
+import { GUCLU_PAROLA, Istemci, KOKEN, YEDEK_ANAHTARI, kullaniciEkleVeGir, ortamKur, talepGonder, talepGovdesi, type TestOrtami, yoneticiKur } from "./yardimci.ts";
 import { PARCA_BOYUTU } from "../../sunucu/demo.ts";
 import { csvHucre } from "../../sunucu/basvuru.ts";
 
@@ -168,7 +168,7 @@ describe("ADN ERP demo sürümleri", () => {
     } finally { delete (t.ortam as { SUNUCU_SHA_DOGRULA?: string }).SUNUCU_SHA_DOGRULA; }
   });
 
-  it("yayınlanır, güncel olur; ziyaretçi bilgisi ve indirme çalışır, indirme sayılır", async () => {
+  it("yayınlanır, güncel olur; herkese açık indirme yok, sürüm bilgisi açık", async () => {
     assert.equal((await y.post(`/api/yonetim/demo/${v1}/yayinla`, {})).durum, 200);
     const z = new Istemci(t.ortam, "192.0.2.90");
     const g = await z.get("/api/demo/guncel");
@@ -176,18 +176,107 @@ describe("ADN ERP demo sürümleri", () => {
     assert.equal(g.govde.guncel.sha256, sha(dosya1));
     assert.equal(g.govde.guncel.dosyaAdi, "ADN_ERP_Kurulum_18.0.0.exe");
     assert.ok(!JSON.stringify(g.govde).includes("demo/18.0.0/"), "R2 anahtarı açıklanmaz");
-    const i = await z.get("/api/demo/indir/guncel");
-    assert.equal(i.durum, 200);
-    assert.match(i.basliklar.get("content-disposition")!, /attachment; filename="ADN_ERP_Kurulum_18.0.0.exe"/);
-    assert.equal(i.basliklar.get("x-adn-sha256"), sha(dosya1));
-    assert.equal(Number(i.basliklar.get("content-length")), dosya1.byteLength);
-    await z.get(`/api/demo/indir/${v1}`);
-    assert.equal((await y.get(`/api/yonetim/demo/${v1}`)).govde.surum.indirme_sayisi, 2);
+    assert.ok(!JSON.stringify(g.govde).includes("/api/demo/"), "herkese açık indirme adresi verilmez");
+    assert.equal((await z.get("/api/demo/indir/guncel")).durum, 404, "eski herkese açık indirme ucu yok");
+    assert.equal((await z.get(`/api/demo/indir/${v1}`)).durum, 404);
     assert.equal((await y.istek("PUT", `/api/yonetim/demo/${v1}`, { surum: "18.0.1" })).durum, 409, "yayınlanmış sürüm numarası değişmez");
     assert.equal((await y.sil(`/api/yonetim/demo/${v1}`)).durum, 409, "yayınlanmış sürüm silinmez");
   });
 
-  it("yeni sürüm güncel olunca eski sürüm yayında kalır; arşivlenince indirilemez; geri alınır", async () => {
+  const demoTalebi = (ip: string, ek: Record<string, unknown> = {}) =>
+    talepGonder(new Istemci(t.ortam, ip), talepGovdesi({ tur: "demo", sirket: "Örnek Üretim", sektor: "Üretim", kullanici: "6–25", mesaj: "", ...ek }));
+  const yol = (url: string) => { assert.ok(url.startsWith(`${KOKEN}/api/demo/baglanti/`), url); return url.slice(KOKEN.length); };
+
+  it("demo formu kişiye özel, süreli bağlantı verir; indirme çalışır ve sayılır (HEAD sayılmaz)", async () => {
+    const r = await demoTalebi("192.0.2.101", { eposta: "talep.bir@ornek.test" });
+    assert.equal(r.durum, 200, r.metin);
+    const d = r.govde.demo;
+    assert.equal(d.surum, "18.0.0");
+    assert.equal(d.eposta, false, "e-posta yapılandırılmamış");
+    assert.equal(d.azamiIndirme, 5);
+    assert.ok(Date.parse(d.sonGecerlilik) - Date.now() > 6.9 * 86_400_000, "7 gün geçerli");
+    const z = new Istemci(t.ortam, "198.51.100.7");
+    const bas = await z.istek("HEAD", yol(d.url));
+    assert.equal(bas.durum, 200);
+    const i = await z.get(yol(d.url));
+    assert.equal(i.durum, 200);
+    assert.match(i.basliklar.get("content-disposition")!, /attachment; filename="ADN_ERP_Kurulum_18.0.0.exe"/);
+    assert.equal(i.basliklar.get("x-adn-sha256"), sha(dosya1));
+    assert.equal(Number(i.basliklar.get("content-length")), dosya1.byteLength);
+    assert.equal((await y.get(`/api/yonetim/demo/${v1}`)).govde.surum.indirme_sayisi, 1, "HEAD sayılmaz");
+    const bid = (await t.ortam.DB.prepare("SELECT id FROM basvurular WHERE eposta = 'talep.bir@ornek.test'").first<{ id: string }>())!.id;
+    const l = await y.get(`/api/yonetim/basvurular/${bid}/demo-baglantilari`);
+    assert.equal(l.govde.baglantilar.length, 1);
+    assert.equal(l.govde.baglantilar[0].indirme_sayisi, 1);
+    assert.equal(l.govde.baglantilar[0].olusturan, "form");
+    assert.equal(l.govde.baglantilar[0].durum, "gecerli");
+    assert.ok(!JSON.stringify(l.govde).includes(d.url.split("/").pop()) && !l.metin.includes("belirtec_ozet"), "belirteç ve özeti listede yok");
+    const ozet = await t.ortam.DB.prepare("SELECT belirtec_ozet FROM demo_baglantilari WHERE basvuru_id = ?").bind(bid).first<{ belirtec_ozet: string }>();
+    assert.notEqual(ozet!.belirtec_ozet, d.url.split("/").pop(), "belirteç düz metin saklanmaz");
+  });
+
+  it("geçersiz, süresi dolmuş, sınırı dolmuş ve iptal edilmiş bağlantı indirmez", async () => {
+    const z = new Istemci(t.ortam, "198.51.100.8");
+    assert.equal((await z.get("/api/demo/baglanti/olmayan")).durum, 404);
+    assert.equal((await z.get(`/api/demo/baglanti/${"A".repeat(43)}`)).durum, 404);
+    const d = (await demoTalebi("192.0.2.102", { eposta: "talep.iki@ornek.test" })).govde.demo;
+    const bid = (await t.ortam.DB.prepare("SELECT id FROM basvurular WHERE eposta = 'talep.iki@ornek.test'").first<{ id: string }>())!.id;
+    await t.ortam.DB.prepare("UPDATE demo_baglantilari SET son_gecerlilik = ? WHERE basvuru_id = ?").bind(new Date(Date.now() - 1000).toISOString(), bid).run();
+    const s = await z.get(yol(d.url));
+    assert.equal(s.durum, 410, "süresi dolmuş");
+    assert.match(s.basliklar.get("content-type")!, /text\/html/);
+    assert.match(s.metin, /süresi doldu/);
+    await t.ortam.DB.prepare("UPDATE demo_baglantilari SET son_gecerlilik = ?, indirme_sayisi = azami_indirme WHERE basvuru_id = ?").bind(new Date(Date.now() + 86_400_000).toISOString(), bid).run();
+    assert.equal((await z.get(yol(d.url))).durum, 410, "indirme sınırı dolmuş");
+    await t.ortam.DB.prepare("UPDATE demo_baglantilari SET indirme_sayisi = 0 WHERE basvuru_id = ?").bind(bid).run();
+    assert.equal((await z.get(yol(d.url))).durum, 200);
+    const l = (await y.get(`/api/yonetim/basvurular/${bid}/demo-baglantilari`)).govde.baglantilar;
+    assert.equal((await y.post(`/api/yonetim/demo-baglantilari/${l[0].id}/iptal`)).durum, 200);
+    assert.equal((await z.get(yol(d.url))).durum, 410, "iptal edilmiş");
+    assert.equal((await y.post(`/api/yonetim/demo-baglantilari/${l[0].id}/iptal`)).durum, 404, "iki kez iptal edilmez");
+  });
+
+  it("panelden yeni bağlantı üretilir; KVKK silmesi bağlantıları iptal eder; editör de üretebilir, yetkisiz üretemez", async () => {
+    await demoTalebi("192.0.2.103", { eposta: "talep.uc@ornek.test" });
+    const bid = (await t.ortam.DB.prepare("SELECT id FROM basvurular WHERE eposta = 'talep.uc@ornek.test'").first<{ id: string }>())!.id;
+    const u = await y.post(`/api/yonetim/basvurular/${bid}/demo-baglantilari`, {});
+    assert.equal(u.durum, 201, u.metin);
+    assert.equal(u.govde.eposta, "gonderilmedi");
+    const z = new Istemci(t.ortam, "198.51.100.9");
+    assert.equal((await z.get(yol(u.govde.url))).durum, 200);
+    assert.equal((await z.post(`/api/yonetim/basvurular/${bid}/demo-baglantilari`, {})).durum, 401, "oturumsuz üretilemez");
+    const denetim = await t.ortam.DB.prepare("SELECT ayrinti FROM denetim WHERE islem = 'demo-baglanti.olustur' AND hedef_id = ?").bind(bid).first<{ ayrinti: string }>();
+    assert.ok(denetim && !denetim.ayrinti.includes(u.govde.url.split("/").pop()), "denetim kaydında belirteç yok");
+    assert.equal((await y.post(`/api/yonetim/basvurular/${bid}/anonimlestir`)).durum, 200);
+    const acik = await t.ortam.DB.prepare("SELECT COUNT(*) AS n FROM demo_baglantilari WHERE basvuru_id = ? AND iptal IS NULL").bind(bid).first<{ n: number }>();
+    assert.equal(acik!.n, 0, "KVKK silmesinde bağlantılar iptal");
+    assert.equal((await z.get(yol(u.govde.url))).durum, 410);
+    assert.equal((await y.post(`/api/yonetim/basvurular/${bid}/demo-baglantilari`, {})).durum, 409, "anonim başvuruya bağlantı yok");
+  });
+
+  it("e-posta yapılandırılmışsa bağlantı başvuru sahibine gönderilir; hata kaydı kaybettirmez", async () => {
+    const o = t.ortam as { RESEND_API_KEY?: string; TALEP_GONDEREN?: string };
+    o.RESEND_API_KEY = "test-anahtar"; o.TALEP_GONDEREN = "ADN Yazılım <bildirim@test.local>";
+    const asil = globalThis.fetch;
+    const giden: { to: string[]; subject: string; text: string }[] = [];
+    let basarisiz = false;
+    globalThis.fetch = (async (_u: unknown, i?: RequestInit) => { if (basarisiz) return new Response("hata", { status: 500 }); giden.push(JSON.parse(String(i?.body))); return new Response("{}"); }) as typeof fetch;
+    try {
+      const r = await demoTalebi("192.0.2.104", { eposta: "talep.dort@ornek.test", ad: "Ayşe Deneme" });
+      assert.equal(r.govde.demo.eposta, true);
+      assert.equal(giden.length, 1);
+      assert.deepEqual(giden[0]!.to, ["talep.dort@ornek.test"]);
+      assert.ok(giden[0]!.text.includes(r.govde.demo.url) && giden[0]!.text.includes("Ayşe Deneme"));
+      assert.match(giden[0]!.subject, /18\.0\.0/);
+      basarisiz = true;
+      const r2 = await demoTalebi("192.0.2.105", { eposta: "talep.bes@ornek.test" });
+      assert.equal(r2.durum, 200, "e-posta hatası formu bozmaz");
+      const b = await t.ortam.DB.prepare("SELECT eposta_durumu FROM demo_baglantilari WHERE basvuru_id = (SELECT id FROM basvurular WHERE eposta = 'talep.bes@ornek.test')").first<{ eposta_durumu: string }>();
+      assert.equal(b!.eposta_durumu, "basarisiz");
+    } finally { globalThis.fetch = asil; delete o.RESEND_API_KEY; delete o.TALEP_GONDEREN; }
+  });
+
+  it("yeni sürüm güncel olunca bağlantılar güncel sürümü indirir; arşivlenen sürüm sunulmaz; geri alınır", async () => {
     v2 = await demoYukle("18.1.0", dosyaUret(500_000));
     const nesne = await t.ortam.DEMO.get((await t.ortam.DB.prepare("SELECT dosya_anahtari FROM demo_surumleri WHERE id = ?").bind(v2).first<{ dosya_anahtari: string }>())!.dosya_anahtari);
     await y.post(`/api/yonetim/demo/${v2}/dogrula`, { sha256: createHash("sha256").update(new Uint8Array(await nesne!.arrayBuffer())).digest("hex") });
@@ -195,7 +284,9 @@ describe("ADN ERP demo sürümleri", () => {
     const z = new Istemci(t.ortam, "192.0.2.91");
     assert.equal((await z.get("/api/demo/guncel")).govde.guncel.surum, "18.1.0");
     assert.equal((await y.post(`/api/yonetim/demo/${v1}/arsivle`)).durum, 200);
-    assert.equal((await z.get(`/api/demo/indir/${v1}`)).durum, 404, "arşivdeki sürüm indirilemez");
+    const d = (await demoTalebi("192.0.2.106", { eposta: "talep.alti@ornek.test" })).govde.demo;
+    assert.equal(d.surum, "18.1.0");
+    assert.match((await z.get(yol(d.url))).basliklar.get("content-disposition")!, /18\.1\.0/, "bağlantı güncel sürümü verir");
     // Geri dönüş (rollback): eski sürümü yeniden yayına al ve güncel yap
     assert.equal((await y.post(`/api/yonetim/demo/${v1}/geri-al`, { guncel: true })).durum, 200);
     assert.equal((await z.get("/api/demo/guncel")).govde.guncel.surum, "18.0.0");

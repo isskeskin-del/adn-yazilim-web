@@ -8,6 +8,59 @@ import { BASVURU_DURUMLARI as DURUMLAR } from "@/yonetim/sabitler";
 
 type Basvuru = Record<string, unknown> & { id: string; kategori: string; durum: string; ad: string; eposta: string; telefon: string | null; sirket: string | null; konu: string | null; mesaj: string | null; ek: Record<string, unknown>; pazarlama_izni: number; kvkk_metin_surumu: string | null; kaynak_sayfa: string | null; olusturma: string; guncelleme: string; bildirim_durumu: string; anonimlestirme: string | null };
 type Not = { id: number; metin: string; kullanici_adi: string; zaman: string };
+type DemoBaglanti = { id: string; olusturan: string; olusturma: string; son_gecerlilik: string; azami_indirme: number; indirme_sayisi: number; ilk_indirme: string | null; son_indirme: string | null; iptal: string | null; eposta_durumu: string; durum: string };
+type BaglantiListesi = { baglantilar: DemoBaglanti[]; guncelDemo: string | null; eposta: boolean; gecerlilikGun: number; azamiIndirme: number };
+const BAGLANTI_DURUM: Record<string, [string, string]> = { gecerli: ["Geçerli", "yayinda"], "suresi-doldu": ["Süresi doldu", "arsiv"], tukendi: ["İndirme sınırı doldu", "arsiv"], iptal: ["İptal edildi", "basarisiz"] };
+const EPOSTA_DURUM: Record<string, string> = { gonderildi: "E-postayla gönderildi", basarisiz: "E-posta gönderilemedi", yapilandirilmamis: "E-posta yapılandırılmamış", gonderilmedi: "E-postayla gönderilmedi" };
+
+function DemoBaglantilari({ basvuruId, kapali }: { basvuruId: string; kapali: boolean }) {
+  const [v, setV] = useState<BaglantiListesi | null>(null), [hata, setHata] = useState<string | null>(null), [yeni, setYeni] = useState<string | null>(null);
+  const bildir = useBildir(), onayla = useOnayla();
+  const yukle = useCallback(() => { al<BaglantiListesi>(`basvurular/${encodeURIComponent(basvuruId)}/demo-baglantilari`).then(setV, (e) => setHata(hataMetni(e))); }, [basvuruId]);
+  useEffect(() => { yukle(); }, [yukle]);
+  const uret = async (eposta: boolean) => {
+    try {
+      const r = await gonder<{ url: string; eposta: string }>(`basvurular/${basvuruId}/demo-baglantilari`, { eposta });
+      setYeni(r.url);
+      bildir(eposta && r.eposta !== "gonderildi" ? "hata" : "basari", eposta ? (r.eposta === "gonderildi" ? "Bağlantı üretildi ve e-postayla gönderildi." : `Bağlantı üretildi; ${EPOSTA_DURUM[r.eposta]?.toLowerCase() ?? "e-posta gönderilemedi"}.`) : "Bağlantı üretildi. Kopyalayıp kişiye iletin.");
+      yukle();
+    } catch (e) { bildir("hata", hataMetni(e)); }
+  };
+  const kopyala = async () => { if (!yeni) return; try { await navigator.clipboard.writeText(yeni); bildir("basari", "Bağlantı kopyalandı."); } catch { bildir("hata", "Kopyalanamadı; bağlantıyı seçip elle kopyalayın."); } };
+  const iptal = async (id: string) => {
+    if (!(await onayla({ baslik: "Bağlantıyı iptal et", metin: <p>Bu bağlantıyla artık indirme yapılamaz. Gerekirse yeni bağlantı üretebilirsiniz.</p>, tehlike: true, onayMetni: "İptal et" }))) return;
+    try { await gonder(`demo-baglantilari/${id}/iptal`); bildir("basari", "Bağlantı iptal edildi."); yukle(); } catch (e) { bildir("hata", hataMetni(e)); }
+  };
+  if (hata) return <Kart baslik="Demo indirme bağlantıları"><HataKutusu metin={hata} /></Kart>;
+  if (!v) return <Kart baslik="Demo indirme bağlantıları"><Yukleniyor /></Kart>;
+  return (
+    <Kart baslik={`Demo indirme bağlantıları (${v.baglantilar.length})`}>
+      <p className="yp-soluk yp-kucuk">Kişiye özel bağlantı {v.gecerlilikGun} gün ve en fazla {v.azamiIndirme} indirme için geçerlidir. Adres yalnız üretildiği anda görünür; sonradan yeniden gösterilemez.</p>
+      {v.baglantilar.length ? (
+        <ul className="yp-akis ust-bosluk-3">{v.baglantilar.map((b) => (
+          <li key={b.id}>
+            <span><Rozet durum={BAGLANTI_DURUM[b.durum]?.[1] ?? b.durum} metin={BAGLANTI_DURUM[b.durum]?.[0] ?? b.durum} /> {b.indirme_sayisi}/{b.azami_indirme} indirme{b.son_indirme ? ` · son: ${tarihSaat(b.son_indirme)}` : ""}</span>
+            <span className="yp-soluk yp-kucuk">{b.olusturan === "form" ? "Form" : b.olusturan} · {tarihSaat(b.olusturma)} → {tarihSaat(b.son_gecerlilik)} · {EPOSTA_DURUM[b.eposta_durumu] ?? b.eposta_durumu}</span>
+            {b.durum === "gecerli" ? <span><button type="button" className="yp-baglanti-dugme" onClick={() => iptal(b.id)}>İptal et</button></span> : null}
+          </li>
+        ))}</ul>
+      ) : <p className="yp-soluk ust-bosluk-3">Bu başvuru için henüz bağlantı yok.</p>}
+      {yeni ? (
+        <div className="ust-bosluk-4">
+          <Alan etiket="Yeni bağlantı (yalnız şimdi görünür)" deger={yeni} degistir={() => undefined} salt />
+          <div className="ust-bosluk-3"><Dugme kucuk onClick={kopyala}>Kopyala</Dugme></div>
+        </div>
+      ) : null}
+      {kapali ? null : !v.guncelDemo ? <BilgiKutusu tur="uyari">Yayında güncel demo sürümü yok; bağlantı üretmek için önce ADN ERP demo ekranından bir sürüm yayınlayın.</BilgiKutusu> : (
+        <div className="yp-eylemler ust-bosluk-4">
+          <Dugme tur="birincil" kucuk onClick={() => uret(false)}>Yeni bağlantı üret</Dugme>
+          {v.eposta ? <Dugme kucuk onClick={() => uret(true)}>Üret ve e-postayla gönder</Dugme> : null}
+        </div>
+      )}
+      {!v.eposta && !kapali ? <p className="yp-soluk yp-kucuk ust-bosluk-3">E-posta gönderimi yapılandırılmamış; bağlantıyı kopyalayıp kişiye kendiniz iletin.</p> : null}
+    </Kart>
+  );
+}
 const EK_AD: Record<string, string> = { hizmet: "Hizmet türü", zaman: "Zamanlama", mevcutSistem: "Mevcut sistem", sektor: "Sektör", kullanici: "Kullanıcı sayısı" };
 
 export default function Detay() { return <IzinGerekli izin="basvuru"><Icerik /></IzinGerekli>; }
@@ -65,6 +118,7 @@ function Icerik() {
             <dl className="yp-tanim ust-bosluk-4"><dt>Son değişiklik</dt><dd>{tarihSaat(b.guncelleme)}</dd><dt>Bildirim</dt><dd><Rozet durum={b.bildirim_durumu} /></dd></dl>
             {b.bildirim_durumu !== "gonderildi" && !b.anonimlestirme ? <div className="ust-bosluk-4"><Dugme kucuk onClick={bildirimYeniden}>Bildirimi yeniden gönder</Dugme></div> : null}
           </Kart>
+          {b.kategori === "demo" ? <DemoBaglantilari basvuruId={b.id} kapali={Boolean(b.anonimlestirme)} /> : null}
           {!b.anonimlestirme ? <Kart baslik="Kişisel veri"><p className="yp-soluk yp-kucuk">İlgili kişi verilerinin silinmesini isterse kullanın.</p><Dugme tur="tehlike" onClick={anonim}>Kişisel verileri sil</Dugme></Kart> : null}
         </aside>
       </div>

@@ -239,32 +239,9 @@ export async function demoDosyaYonetim(c: YonetimIstegi) {
 export const demoKamusal = (s: Surum) => ({
   surum: s.surum, surumTarihi: s.surum_tarihi, aciklama: s.aciklama, degisiklikNotlari: s.degisiklik_notlari,
   dosyaAdi: s.dosya_adi, boyut: s.boyut, sha256: s.sha256_dogrulanan, guncel: Boolean(s.guncel), yayinTarihi: s.yayin_tarihi,
-  indirmeUrl: `/api/demo/indir/${s.id}`,
 });
 
 export async function demoGuncelAcik(c: AcikIstek) {
   const s = await c.ortam.DB.prepare("SELECT * FROM demo_surumleri WHERE guncel = 1 AND durum = 'yayinda'").first<Surum>();
   return json({ guncel: s ? demoKamusal(s) : null }, 200, { "cache-control": "public, max-age=60" });
-}
-
-export async function demoIndir(c: AcikIstek) {
-  const id = c.p.id;
-  const s = id === "guncel"
-    ? await c.ortam.DB.prepare("SELECT * FROM demo_surumleri WHERE guncel = 1 AND durum = 'yayinda'").first<Surum>()
-    : await c.ortam.DB.prepare("SELECT * FROM demo_surumleri WHERE id = ? AND durum = 'yayinda'").bind(id).first<Surum>();
-  if (!s || !s.dosya_anahtari) return json({ hata: "yok", mesaj: "İndirilebilir sürüm bulunamadı." }, 404);
-  const n = await c.ortam.DEMO.get(s.dosya_anahtari);
-  if (!n) return json({ hata: "yok", mesaj: "Dosya şu anda kullanılamıyor." }, 404);
-  if (c.istek.method === "GET") c.ctx.waitUntil(c.ortam.DB.prepare("UPDATE demo_surumleri SET indirme_sayisi = indirme_sayisi + 1 WHERE id = ?").bind(s.id).run());
-  const ad = (s.dosya_adi || "adn-erp-demo.exe").replace(/[^A-Za-z0-9._-]/g, "_");
-  return new Response(c.istek.method === "HEAD" ? null : n.body, {
-    headers: {
-      ...GUVENLIK_BASLIKLARI,
-      "content-type": "application/octet-stream",
-      "content-length": String(n.size),
-      "content-disposition": `attachment; filename="${ad}"`,
-      "cache-control": "private, no-store",
-      ...(s.sha256_dogrulanan ? { "x-adn-sha256": s.sha256_dogrulanan } : {}),
-    },
-  });
 }

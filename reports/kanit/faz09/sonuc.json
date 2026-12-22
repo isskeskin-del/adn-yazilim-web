@@ -1,5 +1,5 @@
 {
-  "zaman": "2026-12-22T13:10:43.162Z",
+  "zaman": "2026-12-22T16:27:00.417Z",
   "url": "http://127.0.0.1:8789",
   "sonuclar": [
     {
@@ -72,19 +72,19 @@
       "no": 12,
       "ad": "SHA-256 doğrulama (tarayıcı özeti = bağımsız hesap = depodan geri indirme)",
       "durum": "PASS",
-      "kanit": ".preview/e2e/07-demo-dogrulandi.png; SHA-256 bf9aebca1ee4f5f5… (Node ile bağımsız hesaplandı) eşleşti, yöntem tarayici-geri-indirme; doğrulanmamış sürüm yayını 409"
+      "kanit": ".preview/e2e/07-demo-dogrulandi.png; SHA-256 73218fed1dbc0e14… (Node ile bağımsız hesaplandı) eşleşti, yöntem tarayici-geri-indirme; doğrulanmamış sürüm yayını 409"
     },
     {
       "no": 13,
-      "ad": "Demo yayınlama ve ziyaretçiye güncel sürüm (indirme + SHA başlığı + sayaç)",
+      "ad": "Demo yayınlama; demo formu kişiye özel bağlantı verir (indirme + SHA başlığı + sayaç)",
       "durum": "PASS",
-      "kanit": "/api/demo/guncel → 18.0.0; indirilen dosyanın SHA-256'sı eşleşti; indirme sayacı 1"
+      "kanit": ".preview/e2e/07b-demo-baglantisi.png; /api/demo/guncel → 18.0.0; herkese açık indirme 404; formdan kişiye özel bağlantı; indirilen dosyanın SHA-256'sı eşleşti; indirme sayacı 1"
     },
     {
       "no": 14,
       "ad": "Eski sürüm arşivleme ve geri alma (rollback)",
       "durum": "PASS",
-      "kanit": ".preview/e2e/08-demo-liste.png; 18.0.1 güncel → 18.0.0 arşiv (indirme 404) → geri alındı, güncel 18.0.0"
+      "kanit": ".preview/e2e/08-demo-liste.png; 18.0.1 güncel → 18.0.0 arşiv (sunulmaz) → geri alındı, güncel 18.0.0"
     },
     {
       "no": 15,
@@ -108,7 +108,7 @@
       "no": 18,
       "ad": "Yedek alma ve geri yükleme (önceki durum yedeği ile)",
       "durum": "PASS",
-      "kanit": ".preview/e2e/12-yedek.png; yedek (58 satır) geri yüklendi, sonradan eklenen sayfa kalktı, önceki durum yedeği R2'de"
+      "kanit": ".preview/e2e/12-yedek.png; yedek (59 satır) geri yüklendi, sonradan eklenen sayfa kalktı, önceki durum yedeği R2'de"
     },
     {
       "no": 19,

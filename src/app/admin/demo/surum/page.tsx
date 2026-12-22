@@ -158,8 +158,8 @@ function Icerik() {
           </Kart>
           {s.durum === "yayinda" ? (
             <Kart baslik="İndirme bağlantısı">
-              <p className="yp-kucuk"><code>/api/demo/indir/{s.guncel ? "guncel" : s.id}</code></p>
-              <p className="yp-soluk yp-kucuk">Bağlantı sunucu üzerinden akar; depolama anahtarı ya da kalıcı depolama adresi paylaşılmaz.</p>
+              <p className="yp-soluk yp-kucuk">Sitede herkese açık indirme bağlantısı yoktur. {s.guncel ? "Bu güncel sürüm," : "Güncel sürüm,"} demo talep formunu dolduran kişiye verilen kişiye özel, süreli bağlantıyla indirilir. Bağlantılar başvuru ekranından görülür, üretilir ve iptal edilir.</p>
+              <p className="yp-soluk yp-kucuk">Dosya sunucu üzerinden akar; depolama anahtarı ya da kalıcı depolama adresi paylaşılmaz.</p>
             </Kart>
           ) : null}
           {!s.yayin_tarihi && !yayinlanmis ? <Kart baslik="Sil"><Dugme tur="tehlike" onClick={surumSil}>Sürümü sil</Dugme></Kart> : null}

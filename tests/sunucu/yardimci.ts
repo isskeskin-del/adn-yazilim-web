@@ -15,8 +15,11 @@ export type TestOrtami = { ortam: Ortam; kapat: () => Promise<void> };
 export async function ortamKur(ek: Partial<Ortam> = {}): Promise<TestOrtami> {
   const { env, dispose } = await getPlatformProxy<Record<string, unknown>>({ configPath: "wrangler.toml", persist: false });
   const ortam = { ...env, SITE_URL: KOKEN, KURULUM_ANAHTARI, YAYIN_OKUMA_ANAHTARI, YEDEK_ANAHTARI, IP_TUZU: "test-tuz", ...ek } as unknown as Ortam;
-  const sql = fs.readFileSync("migrations-d1/0001_baslangic.sql", "utf8").replace(/--.*$/gm, "").replace(/\s*\n\s*/g, " ");
-  await ortam.DB.exec(sql);
+  // Şema geçişleri sırayla (tohum verisi 0002 hariç: onu gereken testler sqlUygula ile yükler).
+  for (const dosya of fs.readdirSync("migrations-d1").filter((f) => /^\d{4}_.*\.sql$/.test(f) && !f.includes("tohum")).sort()) {
+    const sql = fs.readFileSync(`migrations-d1/${dosya}`, "utf8").replace(/--.*$/gm, "").replace(/\s*\n\s*/g, " ");
+    await ortam.DB.exec(sql);
+  }
   // Önceki testlerden kalan R2 nesneleri (persist:false ama aynı süreçte) temizlenir.
   for (const kova of [ortam.MEDYA, ortam.DEMO]) {
     const l = await kova.list({ limit: 1000 });

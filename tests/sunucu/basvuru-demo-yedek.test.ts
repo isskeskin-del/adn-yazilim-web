@@ -294,6 +294,27 @@ describe("ADN ERP demo sürümleri", () => {
     assert.equal(tek!.n, 1, "tek güncel sürüm");
   });
 
+  it("gıda sektörü seçen kişiye yayındaki gıda demosu verilir; diğerlerine genel demo; gıda demosu yoksa genel demoya düşer", async () => {
+    const once = (await demoTalebi("192.0.2.110", { eposta: "gida.bir@ornek.test", sektor: "Gıda üretimi" })).govde.demo;
+    assert.equal(once.surum, "18.0.0", "gıda demosu yayında değilken genel demo");
+    const dosya = dosyaUret(400_000);
+    const id = await demoYukle("18.0.0-gida", dosya);
+    const taslakken = (await demoTalebi("192.0.2.111", { eposta: "gida.iki@ornek.test", sektor: "Gıda üretimi" })).govde.demo;
+    assert.equal(taslakken.surum, "18.0.0", "yayınlanmamış gıda demosu verilmez");
+    assert.equal((await y.post(`/api/yonetim/demo/${id}/dogrula`, { sha256: sha(dosya) })).durum, 200);
+    assert.equal((await y.post(`/api/yonetim/demo/${id}/yayinla`, { guncel: false })).durum, 200);
+    const z = new Istemci(t.ortam, "192.0.2.112");
+    assert.equal((await z.get("/api/demo/guncel")).govde.guncel.surum, "18.0.0", "genel demo güncel kalır");
+    const g = (await demoTalebi("192.0.2.113", { eposta: "gida.uc@ornek.test", sektor: "Gıda üretimi" })).govde.demo;
+    assert.equal(g.surum, "18.0.0-gida");
+    assert.equal((await z.get(yol(g.url))).basliklar.get("x-adn-sha256"), sha(dosya), "bağlantı gıda dosyasını indirir");
+    const bid = (await t.ortam.DB.prepare("SELECT id FROM basvurular WHERE eposta = 'gida.uc@ornek.test'").first<{ id: string }>())!.id;
+    assert.equal((await y.get(`/api/yonetim/basvurular/${bid}/demo-baglantilari`)).govde.guncelDemo, "18.0.0-gida", "panel de aynı demoyu gösterir");
+    const u = (await demoTalebi("192.0.2.114", { eposta: "insaat@ornek.test", sektor: "İnşaat" })).govde.demo;
+    assert.equal(u.surum, "18.0.0");
+    assert.equal((await z.get(yol(u.url))).basliklar.get("x-adn-sha256"), sha(dosya1));
+  });
+
   it("yanlış boyutta parça ve eksik parça listesi reddedilir", async () => {
     const o = await y.post("/api/yonetim/demo", { surum: "19.0.0-beta.1", surumTarihi: "2026-12-22" });
     const id = o.govde.id;

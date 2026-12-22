@@ -23,11 +23,27 @@ export async function guncelDemo(ortam: Ortam): Promise<GuncelSurum | null> {
   return s && s.dosya_anahtari ? s : null;
 }
 
+/** Sektöre özel demo: formda bu sektörü seçen kişiye, sürüm numarası bu ekle biten YAYINDAKİ sürüm verilir (ör. 18.0.0-gida). */
+export const SEKTOR_DEMOLARI: Record<string, string> = { "Gıda üretimi": "-gida" };
+
+/** Başvuruya uygun demo: sektörün kendi demosu yayındaysa o, değilse güncel (genel) demo. */
+export async function basvuruDemosu(ortam: Ortam, basvuruId: string): Promise<GuncelSurum | null> {
+  const b = await ortam.DB.prepare("SELECT ek FROM basvurular WHERE id = ?").bind(basvuruId).first<{ ek: string | null }>();
+  let sektor: unknown;
+  try { sektor = JSON.parse(b?.ek || "{}")?.sektor; } catch { sektor = undefined; }
+  const son = typeof sektor === "string" && Object.hasOwn(SEKTOR_DEMOLARI, sektor) ? SEKTOR_DEMOLARI[sektor] : undefined;
+  if (son) {
+    const s = await ortam.DB.prepare("SELECT id, surum, dosya_anahtari, dosya_adi, boyut, sha256_dogrulanan FROM demo_surumleri WHERE durum = 'yayinda' AND dosya_anahtari IS NOT NULL AND surum LIKE ? ORDER BY yayin_tarihi DESC LIMIT 1").bind(`%${son}`).first<GuncelSurum>();
+    if (s) return s;
+  }
+  return guncelDemo(ortam);
+}
+
 export const baglantiAdresi = (koken: string, belirtec: string) => `${koken.replace(/\/$/, "")}/api/demo/baglanti/${belirtec}`;
 
-/** Yeni bağlantı üretir. Yayında güncel demo yoksa null (bağlantı vermenin anlamı yok). */
+/** Yeni bağlantı üretir (başvurunun sektörüne uygun demoyla). Yayında demo yoksa null (bağlantı vermenin anlamı yok). */
 export async function baglantiOlustur(ortam: Ortam, basvuruId: string, olusturan: string, koken: string) {
-  const surum = await guncelDemo(ortam);
+  const surum = await basvuruDemosu(ortam, basvuruId);
   if (!surum) return null;
   const belirtec = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const id = yeniId(), z = new Date();
@@ -97,7 +113,7 @@ export async function baglantiIndir(c: AcikIstek) {
   if (b.iptal) return hataSayfasi("Bağlantı kullanım dışı", "Bu indirme bağlantısı iptal edildi.", 410);
   if (Date.parse(b.son_gecerlilik) < Date.now()) return hataSayfasi("Bağlantının süresi doldu", "Bu indirme bağlantısının geçerlilik süresi sona erdi. Demo talep formundan yeni bir bağlantı isteyebilirsiniz.", 410);
   if (b.indirme_sayisi >= b.azami_indirme) return hataSayfasi("İndirme sınırına ulaşıldı", "Bu bağlantı izin verilen sayıda kullanıldı. Demo talep formundan yeni bir bağlantı isteyebilirsiniz.", 410);
-  const s = await guncelDemo(c.ortam);
+  const s = await basvuruDemosu(c.ortam, b.basvuru_id);
   if (!s) return hataSayfasi("Demo şu anda indirilemiyor", "Demo sürümü güncelleniyor. Lütfen biraz sonra yeniden deneyin.", 503);
   const n = await c.ortam.DEMO.get(s.dosya_anahtari!);
   if (!n) return hataSayfasi("Demo şu anda indirilemiyor", "Dosya şu anda kullanılamıyor. Lütfen biraz sonra yeniden deneyin.", 503);
@@ -132,7 +148,7 @@ const kamusal = (b: Baglanti) => {
 /** GET /api/yonetim/basvurular/:id/demo-baglantilari */
 export async function baglantiListe(c: YonetimIstegi) {
   const l = await c.ortam.DB.prepare("SELECT * FROM demo_baglantilari WHERE basvuru_id = ? ORDER BY olusturma DESC").bind(c.p.id).all<Baglanti>();
-  const s = await guncelDemo(c.ortam);
+  const s = await basvuruDemosu(c.ortam, c.p.id!);
   return json({ baglantilar: l.results.map(kamusal), guncelDemo: s ? s.surum : null, eposta: epostaYapilandirildi(c.ortam), gecerlilikGun: GECERLILIK_GUN, azamiIndirme: AZAMI_INDIRME });
 }
 

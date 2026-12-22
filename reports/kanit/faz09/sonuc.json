@@ -1,0 +1,132 @@
+{
+  "zaman": "2026-12-22T13:10:43.162Z",
+  "url": "http://127.0.0.1:8789",
+  "sonuclar": [
+    {
+      "no": 1,
+      "ad": "Yetkisiz kullanıcı yönetim ekranına giremez",
+      "durum": "PASS",
+      "kanit": "/admin/ → /admin/giris/?donus=%2Fadmin%2F; doğrudan istek 302"
+    },
+    {
+      "no": 2,
+      "ad": "Yönetim API'leri oturumsuz kapalı (her uç)",
+      "durum": "PASS",
+      "kanit": "12 uç 401; yayın paketi anahtarsız/yanlış anahtarla 401"
+    },
+    {
+      "no": 3,
+      "ad": "Güvenli ilk yönetici kurulumu (anahtarsız/yanlış anahtar reddedilir, admin adı yasak)",
+      "durum": "PASS",
+      "kanit": "yanlış anahtar 403, 'admin' 422, kurulum tamam, ikinci kurulum 409"
+    },
+    {
+      "no": 4,
+      "ad": "Admin girişi (yanlış parola reddi + doğru giriş + güvenli çerez)",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/01-genel-bakis.png; çerez HttpOnly, SameSite=Strict, Secure"
+    },
+    {
+      "no": 5,
+      "ad": "Sayfa oluşturma, taslak kaydı, SEO alanları",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/02-sayfa-onizleme.png; durum taslak; SEO başlık/açıklama kayıtlı; <script> ve javascript: bağlantısı etkisiz"
+    },
+    {
+      "no": 6,
+      "ad": "Sayfa yayınlama, düzenleme ve yayından kaldırma",
+      "durum": "PASS",
+      "kanit": "yayınla → yayındaki içerik sabit, taslak ayrı düzenlendi → değişiklikler yayınlandı"
+    },
+    {
+      "no": 7,
+      "ad": "Kaynak Merkezi makalesi oluşturma ve yayınlama",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/03-makale.png; yayında, kategori Temel kavramlar"
+    },
+    {
+      "no": 8,
+      "ad": "Görsel yükleme, alt metin, kullanım yeri ve silme koruması",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/04-medya.png; sunum CSP sandbox; kullanımdaki dosya silme 409; betikli SVG 422; içerik/tür uyuşmazlığı 415"
+    },
+    {
+      "no": 9,
+      "ad": "İletişim formu kaydı (sitede gönder → panelde gör)",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/05-basvurular.png; başvuru listede; bildirim yapılandırılmamış olsa da kayıt var"
+    },
+    {
+      "no": 10,
+      "ad": "Başvuru durum değiştirme, iç not, CSV",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/06-basvuru-detay.png; durum İnceleniyor, not kayıtlı, kaynak sayfa /iletisim/, CSV 1 satır"
+    },
+    {
+      "no": 11,
+      "ad": "ADN ERP demo sürümü oluşturma ve dosya yükleme (çok parçalı)",
+      "durum": "PASS",
+      "kanit": "25 MB dosya 2 parça hâlinde yüklendi; durum dogrulandi"
+    },
+    {
+      "no": 12,
+      "ad": "SHA-256 doğrulama (tarayıcı özeti = bağımsız hesap = depodan geri indirme)",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/07-demo-dogrulandi.png; SHA-256 bf9aebca1ee4f5f5… (Node ile bağımsız hesaplandı) eşleşti, yöntem tarayici-geri-indirme; doğrulanmamış sürüm yayını 409"
+    },
+    {
+      "no": 13,
+      "ad": "Demo yayınlama ve ziyaretçiye güncel sürüm (indirme + SHA başlığı + sayaç)",
+      "durum": "PASS",
+      "kanit": "/api/demo/guncel → 18.0.0; indirilen dosyanın SHA-256'sı eşleşti; indirme sayacı 1"
+    },
+    {
+      "no": 14,
+      "ad": "Eski sürüm arşivleme ve geri alma (rollback)",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/08-demo-liste.png; 18.0.1 güncel → 18.0.0 arşiv (indirme 404) → geri alındı, güncel 18.0.0"
+    },
+    {
+      "no": 15,
+      "ad": "Mobil görünüm (panel ve site)",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/09-mobil-genel-bakis.png, .preview/e2e/10-mobil-basvurular.png, .preview/e2e/11-mobil-menu.png; yatay taşma yok; mobil menü açılıyor"
+    },
+    {
+      "no": 16,
+      "ad": "Rol yetkisi: editör başvuru/demo/kullanıcı/yedek uçlarına erişemez",
+      "durum": "PASS",
+      "kanit": "editör: basvurular 403, demo 403, kullanicilar 403, yedek 403, denetim 403, ayar-kaydet 403; sayfalar 200; sıfırlama bağlantısı tek kullanımlık"
+    },
+    {
+      "no": 17,
+      "ad": "CSRF ve kaba kuvvet koruması",
+      "durum": "PASS",
+      "kanit": "başlıksız 403, yabancı köken 403; ardışık yanlış giriş: 401,401,401,401,401,429,429"
+    },
+    {
+      "no": 18,
+      "ad": "Yedek alma ve geri yükleme (önceki durum yedeği ile)",
+      "durum": "PASS",
+      "kanit": ".preview/e2e/12-yedek.png; yedek (58 satır) geri yüklendi, sonradan eklenen sayfa kalktı, önceki durum yedeği R2'de"
+    },
+    {
+      "no": 19,
+      "ad": "Hatalı işlemde veri kaybı yok (eşzamanlı düzenleme, geçersiz içerik, bildirim hatası)",
+      "durum": "PASS",
+      "kanit": "eski sürümle kayıt 409 (üzerine yazılmadı), geçersiz blok 422 (kayıt değişmedi); e-posta yapılandırılmamışken başvuru kayıtlı (bildirim: yapilandirilmamis)"
+    },
+    {
+      "no": 20,
+      "ad": "Yayın paketi: yalnız yayındaki içerik, anahtarla okunur",
+      "durum": "PASS",
+      "kanit": "paket: 35 sayfa, 6 makale, 1 medya, indirilebilir demo 18.0.0; taslak içerik pakette yok"
+    },
+    {
+      "no": 21,
+      "ad": "Panel konsol hatası yok",
+      "durum": "PASS",
+      "kanit": "0 beklenen ağ hatası dışında konsol hatası yok"
+    }
+  ]
+}

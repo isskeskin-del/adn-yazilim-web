@@ -1,0 +1,10 @@
+# YEREL geliştirme gizli değişkenleri (wrangler pages dev). Bu dosyayı .dev.vars olarak kopyalayıp değerleri RASTGELE üretin:
+#   node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
+# .dev.vars depoya EKLENMEZ (.gitignore). Canlıda bu değerler Cloudflare Pages → Settings → Variables and Secrets'a "Secret" olarak girilir.
+KURULUM_ANAHTARI=
+YAYIN_OKUMA_ANAHTARI=
+YEDEK_ANAHTARI=
+IP_TUZU=
+# Yerelde form/panel isteklerinin kökeni (virgülle ayrılmış):
+IZINLI_KOKENLER=http://127.0.0.1:8788,http://localhost:8788
+# İsteğe bağlı: YAYIN_TETIK_URL (Pages deploy hook), RESEND_API_KEY, TALEP_ALICI, TALEP_GONDEREN, TURNSTILE_SECRET, SUNUCU_SHA_DOGRULA=1

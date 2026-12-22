@@ -1,0 +1,49 @@
+{
+  "name": "adn-yazilim-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ADN Yazılım kurumsal web sitesi (adnyazilim.com)",
+  "scripts": {
+    "dev": "next dev",
+    "brand": "node scripts/brand/build-brand.mjs",
+    "images": "node scripts/images/build-images.mjs",
+    "build": "node scripts/icerik-cek.mjs && next build && node scripts/rsc-duzle.mjs && node scripts/yonlendirme-yaz.mjs && node scripts/csp-ekle.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test --experimental-strip-types tests/unit/*.test.ts",
+    "test:site": "node --test tests/site/*.test.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run test:sunucu && npm run build && npm run test:site",
+    "yayin-kontrol": "node scripts/yayin-kontrol.mjs",
+    "dev:talep": "node --experimental-strip-types scripts/dev-talep-sunucusu.mjs",
+    "onizleme": "node --experimental-strip-types scripts/onizleme-sunucusu.mjs",
+    "test:sunucu": "node --test --test-concurrency=1 --experimental-strip-types tests/sunucu/*.test.ts",
+    "d1:tohum": "node --experimental-strip-types scripts/d1-tohum.mjs",
+    "yedek": "node scripts/yedek-al.mjs",
+    "test:e2e": "node tests/e2e/kabul.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "marked": "18.4.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@fontsource-variable/montserrat": "5.3.1",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/montserrat": "5.3.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "opentype.js": "2.0.2",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "wrangler": "4.176.2"
+  }
+}

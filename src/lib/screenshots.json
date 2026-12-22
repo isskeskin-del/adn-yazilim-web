@@ -1,0 +1,134 @@
+{
+ "genel-bakis": {
+  "alt": "ADN ERP Genel Bakış ekranı: kasa-banka bakiyesi, müşteri alacakları, tedarikçi borçları ve stok değeri kartları, altında altı aylık ciro ve maliyet grafiği",
+  "baslik": "Genel Bakış",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "karlilik": {
+  "alt": "ADN ERP kârlılık ekranı: seçili dönemin cirosu, satılan malın maliyeti ve brüt kâr",
+  "baslik": "Kâr ve maliyet",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "cari": {
+  "alt": "ADN ERP cari hesaplar listesi: müşteri ve tedarikçi bakiyeleri",
+  "baslik": "Cari hesaplar",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "satin-alma": {
+  "alt": "ADN ERP alış faturaları listesi: vade ve durum bilgisiyle",
+  "baslik": "Satın alma",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "stok": {
+  "alt": "ADN ERP stok durumu: ürün bazında miktar, ortalama maliyet ve stok değeri",
+  "baslik": "Stok durumu",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "abc-analizi": {
+  "alt": "ADN ERP stok ABC analizi: stok değerinin ürünlere dağılımı",
+  "baslik": "ABC analizi",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "satis": {
+  "alt": "ADN ERP satış faturaları listesi: müşteri, vade ve tutar",
+  "baslik": "Satış faturaları",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "vade-takibi": {
+  "alt": "ADN ERP vade takibi: geciken alacaklar ve gecikme gün sayısı",
+  "baslik": "Vade takibi",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "nakit-akisi": {
+  "alt": "ADN ERP 13 haftalık nakit akışı tahmini: haftalık giriş, çıkış ve kümülatif bakiye",
+  "baslik": "Nakit akışı",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "muhasebe": {
+  "alt": "ADN ERP muhasebe fişleri listesi: fiş tipi ve borç-alacak dengesi",
+  "baslik": "Muhasebe fişleri",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "fiyat-analizi": {
+  "alt": "ADN ERP fiyat analizi: alış sepeti fiyat endeksi, en çok artan ürünler ve ürün gruplarına göre değişim",
+  "baslik": "Fiyat analizi",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ },
+ "veri-aktarimi": {
+  "alt": "ADN ERP veri aktarımı ekranı: kartların ve açılış bakiyelerinin Excel şablonuyla aktarılması",
+  "baslik": "Veri aktarımı",
+  "genislik": 1920,
+  "yukseklik": 1040,
+  "genislikler": [
+   640,
+   1024,
+   1600
+  ]
+ }
+}

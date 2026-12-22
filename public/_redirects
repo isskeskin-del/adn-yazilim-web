@@ -1,0 +1,7 @@
+# Cloudflare Pages yönlendirmeleri (www → çıplak alan adı ve http → https, barındırma panelinde yapılır; bkz. DEPLOYMENT_GUIDE).
+/teknoloji-yaklasimimiz/   /teknoloji/   301
+/teknoloji-yaklasimimiz    /teknoloji/   301
+/hizmetler/ozel-yazilim/   /hizmetler/ozel-yazilim-gelistirme/   301
+/erp/                      /urunler/adn-erp/   301
+/demo/                     /adn-erp-demo/   301
+/kvkk/                     /kvkk-aydinlatma-metni/   301

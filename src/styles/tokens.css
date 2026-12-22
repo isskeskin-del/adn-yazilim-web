@@ -1,0 +1,53 @@
+/* ADN Yazılım tasarım tokenları — kaynak: docs/BRAND_GUIDELINES.md. Renk değişikliği önce kılavuzda yapılır. */
+:root {
+  /* Renk */
+  --c-murekkep: #0b1f44;          /* lacivert — metin ve koyu zemin */
+  --c-gece: #071530;
+  --c-kagit: #ffffff;             /* sayfa zemini */
+  --c-beyaz: #ffffff;
+  --c-kemik: #f1f5f9;             /* açık gri bölüm zemini */
+  --c-cizgi: #dbe2ea;
+  --c-cizgi-koyu: #1f3a66;
+  --c-grafit: #334155;
+  --c-sis: #475569;
+  --c-sinyal: #0066ff;           /* teknoloji mavisi — grafik vurgu, düğme zemini (beyaz metinle 4.83:1) */
+  --c-sinyal-metin: #0052cc;     /* bağlantı/küçük metin (beyazda 6.8:1, açık gride 6.2:1) */
+  --c-sinyal-acik: #00b4db;      /* turkuaz — koyu zeminde vurgu (6.6:1) */
+  --c-koyu-ikincil: #b6c3d6;     /* koyu zeminde ikincil metin (9.1:1) */
+  --c-uyari: #8a5a00;
+  --c-hata: #a3261d;
+  --c-basari: #2e6b34;
+
+  /* Yazı */
+  /* Seçenek A: başlık ve gövde Montserrat. (--f-serif adı geriye dönük; artık başlık yazı tipidir.) */
+  --f-serif: "Montserrat Variable", "Montserrat Yedek", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-sans: "Montserrat Variable", "Montserrat Yedek", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  --t-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --t-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --t-h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.6rem);
+  --t-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --t-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --t-body: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem);
+  --t-small: 0.9375rem;
+  --t-label: 0.78rem;
+
+  /* Boşluk (8 tabanlı) */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 8rem;
+  --bolum: clamp(4rem, 2.5rem + 6vw, 8rem);
+
+  /* Düzen */
+  --kap: 77.5rem;           /* 1240px */
+  --kap-dar: 46rem;         /* okuma sütunu */
+  --kenar: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --ust-yukseklik: 4.5rem;
+
+  /* Biçim */
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-hap: 999px;
+  --golge-ekran: 0 1px 0 rgba(11, 31, 68, 0.06), 0 18px 40px -24px rgba(11, 31, 68, 0.35);
+  --gecis: 160ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}

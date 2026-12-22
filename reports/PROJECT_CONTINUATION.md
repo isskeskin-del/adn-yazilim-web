@@ -1,0 +1,41 @@
+# Devam Dosyası — ADN Software web sitesi
+
+Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
+
+## Durum (2026-12-22)
+
+| Faz | Durum | Rapor |
+|---|---|---|
+| 0 Ortam | PASS | PHASE_00 |
+| 1 Marka | KOŞULLU PASS — **Seçenek A “Yörünge” seçildi (2026-12-22)**, uygulandı; tescil araştırması kullanıcıda | PHASE_01 §6 |
+| 2 SEO mimarisi | KOŞULLU PASS (arama hacmi verisi yok) | PHASE_02 |
+| 3 UI/UX | PASS | PHASE_03 |
+| 4 Geliştirme | PASS (43 sayfa, test 12+15) | PHASE_04 |
+| 5 Teknik SEO | KOŞULLU PASS (Search Console yayına bağlı) | PHASE_05 |
+| 6 Güvenlik/KVKK | KOŞULLU PASS (hukuki metin + şirket bilgisi kullanıcıda) | PHASE_06 |
+| 7 Performans/Erişilebilirlik | PASS (Lighthouse mobil 98–99/100/100/100) | PHASE_07 |
+| 8 Yayın hazırlığı | KOŞULLU PASS — engel: SIRKET boş (marka-secenekleri 2026-12-22 silindi); yayın YAPILMADI | PHASE_08 |
+| 9 Yönetim paneli / CMS / başvuru / demo | KOŞULLU PASS — e2e 21/21, sunucu 50, birim 16, site 17; canlı Cloudflare kurulmadı | PHASE_09 |
+
+## Bilinmesi gerekenler
+
+- **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).
+- Önizleme: geliştirme `npm run dev`; yayına benzer `npm run build && npm run onizleme` (4173). 390 px kontrolü CDP `Emulation.setDeviceMetricsOverride` ile (iframe yöntemi X-Frame-Options DENY yüzünden önizleme sunucusunda çalışmaz; headless Chrome pencere min 500 px).
+- Yazı tipi: `src/fonts/` alt kümelenmiş değişken Montserrat (latin + yalnız Ğ ğ İ ı Ş ş). Yeni Türkçe dışı harf gerekirse README'deki pyftsubset komutuyla yeniden üret. Yedek yazı tipi ölçüleri globals.css başında.
+- `npm run build` = `icerik-cek.mjs` (panel paketi; ICERIK_KAYNAK_URL yoksa depo içeriği, varsa ve hata olursa derleme DURUR) + next build + `rsc-duzle.mjs` + `yonlendirme-yaz.mjs` + `csp-ekle.mjs`. Bu adımları atlama.
+- Tuzak: `.icerik/paket.json` yerelde kalırsa kaynak tanımsız derleme onu kullanır (test içeriği sızar) → yerel denemeden sonra `.icerik/` silinmeli.
+- Panel: `sunucu/` (Pages Functions), `src/yonetim/`, `src/app/admin/`. Yerel deneme: `npx wrangler d1 migrations apply DB --local` + `npx wrangler pages dev out --port 8788` + `.dev.vars` (`.dev.vars.example`). E2E boş veritabanı ister (`.wrangler/state/v3/{d1,r2}` silinir).
+- Panel gezinmesi bilerek tam sayfa (`<a>`, `location.href`): her /admin isteği `functions/admin/_middleware.ts` kapısından geçsin. ?id= parametreleri `useSorgu` (useSyncExternalStore) ile okunur.
+
+- Klasör `D:\ADN\adn-software-web`. Git deposu değil; commit/deploy/domain/DNS kullanıcı onaysız YOK.
+- Yığın: Next.js 16 (App Router, `output: "export"`), TypeScript 6.0.3 (eslint-config-next 16.5.3 TS <6.1 istiyor), fontlar @fontsource (OFL), `marked`, `sharp` + `opentype.js` (marka betiği).
+- Marka varlıkları `npm run brand` ile `scripts/brand/` kaynağından yeniden üretilir; `src/lib/brand-geometry.json` React logosunu besler.
+- ADN ERP özellik kaynağı: ERP deposu `docs/ticari/modul_katalogu.md`, `sektor_*.md`, `guvenlik_ve_mimari.md` → sitede `src/content/erp.ts`.
+- Ekran görüntüsü kaynağı: `D:\ADN\tanitim\demo_turu\sahne_temiz\*.png` (demo verisi) → `npm run images` ile `public/images/urun/`.
+
+## Sıradaki adımlar (kullanıcıya bağlı)
+
+1. SIRKET bilgileri (src/lib/site.ts) → hukuki metinleri tamamla, hukukçuya ver.
+2. Yönetim paneli canlıya geçişi: docs/YONETIM_CANLIYA_GECIS.md (Cloudflare D1/R2, Secret'lar, ilk yönetici) — kullanıcı onayıyla.
+3. Alan adı / barındırma / form teslim yöntemi kararı → docs/DEPLOYMENT_GUIDE.md.
+4. İsteğe bağlı: İngilizce sürüm (site.ts diller), daha fazla makale, NVDA ile elle erişilebilirlik turu.

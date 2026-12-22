@@ -1,0 +1,26 @@
+# Cloudflare Pages yapılandırması (statik site + Pages Functions + D1 + R2).
+# YEREL geliştirmede `wrangler pages dev` bu dosyadaki bağlamaları miniflare ile taklit eder (hesap gerekmez, ücret yok).
+# CANLI: D1 "adn-yazilim-yonetim" 2026-12-22 oluşturuldu (kimlik sır değildir). R2 kovaları hesapta R2 açılınca oluşturulur.
+name = "adn-yazilim-web"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "adn-yazilim-yonetim"
+database_id = "b3e27247-4576-4934-bd96-53b19fd97758"
+migrations_dir = "migrations-d1"
+
+[[r2_buckets]]
+binding = "MEDYA"
+bucket_name = "adn-yazilim-medya"
+
+[[r2_buckets]]
+binding = "DEMO"
+bucket_name = "adn-yazilim-demo"
+
+[vars]
+# Gizli OLMAYAN ayarlar. Gizli değerler (anahtarlar, webhook adresleri) panelde "secret" olarak ya da yerelde .dev.vars ile verilir.
+SITE_URL = "https://adnyazilim.com"
+OTURUM_BOSTA_DK = "120"
+OTURUM_AZAMI_SAAT = "12"

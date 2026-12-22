@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.preview/
+.data/
+*.tsbuildinfo
+.env*
+!.env.example
+.dev.vars
+.wrangler/
+.icerik/
+
+# Panelden derlemede indirilen medya
+/public/m/
+
+# Dışa yedekler (kişisel veri içerir)
+/yedekler/

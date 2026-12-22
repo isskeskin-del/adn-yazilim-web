@@ -119,7 +119,7 @@ Neden: Serif başlık + grotesk gövde bileşimi "editoryal kurumsal teknoloji" 
 - **Birincil buton:** mürekkep zemin, kâğıt yazı, köşe 2 px (keskin, kurumsal), 600 ağırlık, sağda ince ok (→). Üzerine gelince sinyal rengine geçer. Odakta 2 px sinyal rengi dış çizgi, 3 px boşluklu.
 - **İkincil buton:** saydam zemin, 1.5 px mürekkep çerçeve.
 - **Metin bağlantısı:** sinyal-metin rengi, alt çizgi 1 px ve 0.2em aşağıda; üzerine gelince kalınlaşır.
-- Sayfa başına en fazla bir birincil CTA görünür kümede ("Projenizi Konuşalım"); ikincil CTA "ADN ERP'yi Keşfedin".
+- Sayfa başına en fazla bir birincil CTA görünür kümede ("Projenizi Konuşalım"); ikincil CTA "ADN ERP'yi Keşfedin". Ana sayfa girişinde (2026-12-22): birincil "Demo talep edin", ikincil "Projenizi Konuşalım".
 
 ## 5. İkon ve görsel dil
 

@@ -1,8 +1,8 @@
 import { HukukSayfasi } from "@/components/Hukuk";
-import { hukukTamamMi } from "@/lib/site";
+import { SITE, hukukTamamMi } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Çerez Politikası", aciklama: "adnyazilim.com web sitesinin çerez kullanımı: hangi çerezlerin kullanıldığı ve ileride eklenebilecek hizmetler.", yol: "/cerez-politikasi/", indekslenmesin: !hukukTamamMi() });
+export const metadata = sayfaMeta({ baslik: "Çerez Politikası", aciklama: `${SITE.alanAdi} web sitesinin çerez kullanımı: hangi çerezlerin kullanıldığı ve ileride eklenebilecek hizmetler.`, yol: "/cerez-politikasi/", indekslenmesin: !hukukTamamMi() });
 
 export default function Cerez() {
   return (

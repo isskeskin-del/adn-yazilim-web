@@ -5,7 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const OUT = path.resolve("out");
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://adnyazilim.com").replace(/\/$/, "");
+const VARSAYILAN_URL = fs.readFileSync("src/lib/site.ts", "utf8").match(/VARSAYILAN_URL = "([^"]+)"/)[1];
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || VARSAYILAN_URL).replace(/\/$/, "");
 assert.ok(fs.existsSync(OUT), "out/ yok: önce npm run build");
 
 function* htmller(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) yield* htmller(p); else if (e.name.endsWith(".html")) yield p; } }

@@ -19,10 +19,10 @@ export const metadata = sayfaMeta({
 
 const PAKETLER: Paket[] = ["Başlangıç", "Profesyonel", "Kurumsal"];
 const EKRANLAR = [
-  { ad: "muhasebe", baslik: "Muhasebe" },
-  { ad: "cari", baslik: "Cari hesaplar" },
-  { ad: "satin-alma", baslik: "Satın alma" },
-  { ad: "nakit-akisi", baslik: "Nakit akışı" },
+  { ad: "muhasebe", baslik: "Muhasebe", metin: "Her satış, alış ve tahsilat kendi fişini üretir; borç ve alacağın eşitliği listede görünür." },
+  { ad: "cari", baslik: "Cari hesaplar", metin: "Müşteri bazında borç, alacak ve güncel bakiye, altında toplamıyla." },
+  { ad: "satin-alma", baslik: "Satın alma", metin: "Alış faturaları; vade, KDV, genel toplam ve onay durumuyla tek listede." },
+  { ad: "nakit-akisi", baslik: "Nakit akışı", metin: "Açık kalemlerin vadesinden 13 haftalık tahmin: hangi hafta ne girer, ne çıkar, elde ne kalır." },
 ] as const;
 
 export default function AdnErp() {
@@ -48,7 +48,7 @@ export default function AdnErp() {
       <section className="bolum kemik" aria-labelledby="ekran-b">
         <div className="kap">
           <div className="bolum-bas"><div><p className="etiket">02 — Ekranlar</p><h2 id="ekran-b" className="baslik-2">Gerçek ekranlar, demo verisiyle.</h2></div><p>Aşağıdaki görüntüler uygulamanın kendisinden alınmıştır; içindeki firma, kişi ve tutarlar demo verisidir.</p></div>
-          <div className="maddeler-iki">{EKRANLAR.map((e) => <div key={e.ad}><h3>{e.baslik}</h3><Ekran ad={e.ad} boyutlar="(max-width: 720px) 100vw, 45vw" /></div>)}</div>
+          <div className="ekran-satirlari">{EKRANLAR.map((e) => <div key={e.ad}><div><h3 className="baslik-3">{e.baslik}</h3><p>{e.metin}</p></div><Ekran ad={e.ad} boyutlar="(max-width: 900px) 100vw, 860px" /></div>)}</div>
         </div>
       </section>
 

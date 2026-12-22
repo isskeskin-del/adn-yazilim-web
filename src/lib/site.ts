@@ -1,10 +1,15 @@
 // Site genel ayarları. Şirket/iletişim alanları BİLİNMEDİĞİ için null; uydurulmaz.
 // Yayın öncesi doldurulması gerekenler `npm run yayin-kontrol` ile listelenir (scripts/yayin-kontrol.mjs).
 
+/** SİTENİN ADRESİ — tek değişecek yer. Alan adı bağlanınca "https://adnyazilim.com" yapın (2026-12-22: alan adı henüz alınmadı).
+ *  Canonical, site haritası, paylaşım görselleri ve hukuki metinlerdeki adres buradan gelir. */
+export const VARSAYILAN_URL = "https://adn-yazilim-web.pages.dev";
+const url = (process.env.NEXT_PUBLIC_SITE_URL || VARSAYILAN_URL).replace(/\/$/, "");
+
 export const SITE = {
   ad: "ADN Yazılım",
-  alanAdi: "adnyazilim.com",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://adnyazilim.com").replace(/\/$/, ""),
+  alanAdi: url.replace(/^https?:\/\//, ""),
+  url,
   dil: "tr",
   yerel: "tr_TR",
   // Gelecekte "en" eklenince hreflang ve dil bazlı sitemap üretimi açılır (lib/seo.ts). İçerik hazır olmadan eklenmez.
@@ -23,17 +28,23 @@ export const SIRKET: {
   il: string | null;
   eposta: string | null;
   telefon: string | null;
+  /** wa.me numarası: ülke koduyla, yalnız rakam. */
+  whatsapp: string | null;
   kvkkBasvuruEposta: string | null;
 } = {
-  unvan: null,
+  unvan: "ADN Yazılım - İsmail Keskin", // geçici (kullanıcı, 2026-12-22): resmî unvan kesinleşince güncellenecek
   vergiDairesiNo: null,
   mersis: null,
   adres: null,
   il: null,
   eposta: null,
-  telefon: null,
+  telefon: "+90 505 971 05 94",
+  whatsapp: "905059710594",
   kvkkBasvuruEposta: null,
 };
+
+/** Kurucu bilgisi: Hakkımızda, ana sayfa ve makale yazar satırı buradan beslenir. */
+export const KURUCU = { ad: "İsmail Keskin", unvan: "Kurucu", yol: "/hakkimizda/#kurucu", makaleSlug: "muhasebe-masasindan-erpye" } as const;
 
 export const hukukTamamMi = () => Boolean(SIRKET.unvan && SIRKET.adres && SIRKET.kvkkBasvuruEposta);
 

@@ -32,7 +32,7 @@ for (const dosya of fs.readdirSync(KLASOR).filter((f) => f.endsWith(".md")).sort
   const kSlug = slugla(on.kategori);
   if (!kategoriler.has(kSlug)) kategoriler.set(kSlug, { id: `kategori-${kSlug}`, ad: on.kategori, sira: (kategoriler.size + 1) * 10 });
   const icerik = makaleIcerigiDogrula({
-    aciklama: on.aciklama, govde: m[2].trim(), yazar: "ADN Yazılım", okumaDk: on.okuma ? Number(on.okuma) : undefined, etiketler: [],
+    aciklama: on.aciklama, govde: m[2].trim(), yazar: on.yazar || "ADN Yazılım", okumaDk: on.okuma ? Number(on.okuma) : undefined, etiketler: [],
     ilgili: (on.ilgili || "").split(",").map((x) => x.trim()).filter(Boolean), seo: {},
   });
   const yayin = `${on.yayin}T09:00:00.000Z`, guncelleme = on.guncelleme ? `${on.guncelleme}T09:00:00.000Z` : yayin;

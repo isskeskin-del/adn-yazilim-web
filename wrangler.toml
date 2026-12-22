@@ -21,6 +21,6 @@ bucket_name = "adn-yazilim-demo"
 
 [vars]
 # Gizli OLMAYAN ayarlar. Gizli değerler (anahtarlar, webhook adresleri) panelde "secret" olarak ya da yerelde .dev.vars ile verilir.
-SITE_URL = "https://adnyazilim.com"
+# SITE_URL bilerek yok: parola sıfırlama bağlantısı isteğin geldiği adresle üretilir (pages.dev ya da alan adı, ikisinde de doğru).
 OTURUM_BOSTA_DK = "120"
 OTURUM_AZAMI_SAAT = "12"

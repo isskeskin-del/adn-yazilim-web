@@ -50,7 +50,7 @@ export default async function MakaleSayfasi({ params }: { params: Promise<{ slug
       ) : null}
       <CtaBant />
       <JsonLd veri={ldGrafi(
-        articleLd({ baslik: m.baslik, aciklama: m.aciklama, yol, yayin: m.yayin, guncelleme: m.guncelleme, gorsel: m.kapak?.url, etiketler: m.etiketler, kategori: m.kategori }),
+        articleLd({ baslik: m.baslik, aciklama: m.aciklama, yol, yayin: m.yayin, guncelleme: m.guncelleme, gorsel: m.kapak?.url, etiketler: m.etiketler, kategori: m.kategori, yazar: m.yazar }),
         breadcrumbLd([{ ad: "Ana sayfa", yol: "/" }, ...kirinti]),
       )} />
     </>

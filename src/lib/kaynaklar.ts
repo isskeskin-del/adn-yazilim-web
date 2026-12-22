@@ -37,7 +37,7 @@ function depodan(): Makale[] {
     return {
       slug, baslik: on.baslik!, aciklama: on.aciklama!, kategori: on.kategori!, kategoriSlug: slugla(on.kategori!), yayin: on.yayin!, guncelleme: on.guncelleme,
       okuma: Number(on.okuma || okumaSuresi(govde)), ilgili: (on.ilgili || "").split(",").map((s) => s.trim()).filter(Boolean), html, basliklar,
-      yazar: "ADN Yazılım", etiketler: [],
+      yazar: on.yazar || "ADN Yazılım", etiketler: [],
     };
   });
 }
@@ -66,6 +66,8 @@ export function makaleler(): Makale[] {
   return onbellek;
 }
 export const makaleBul = (slug: string) => makaleler().find((m) => m.slug === slug);
+/** Koddan verilen makale bağlantısı: makale panelde yoksa/yayından kalktıysa null (kırık bağlantı çıkmaz). */
+export const makaleYolu = (slug: string) => (makaleBul(slug) ? `/kaynaklar/${slug}/` : null);
 
 /** İlgili yazılar: elle seçilenler, yoksa aynı kategoriden en yeniler (iç bağlantı). */
 export function ilgiliMakaleler(m: Makale, adet = 3): Makale[] {

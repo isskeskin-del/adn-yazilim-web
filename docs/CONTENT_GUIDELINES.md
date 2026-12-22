@@ -29,6 +29,7 @@
   - `baslik`, `aciklama` (meta, 150–160 karakter), `kategori`, `etiketler`;
   - `durum`: `taslak`, `yayinda` ya da `planli`;
   - `yayin` (YYYY-AA-GG), `guncelleme`;
+  - `yazar` (isteğe bağlı; yoksa “ADN Yazılım”. Kişi adı yazılırsa Article şemasında yazar Person olur);
   - `gorsel` + `gorselAlt` (isteğe bağlı), `ilgili` (slug listesi).
 - `taslak` yayına girmez.
 - `planli` + `yayin` tarihi gelecekteyse derleme anında yayına girmez; tarih gelince bir sonraki derlemede girer. Barındırmada günlük yeniden derleme önerilir (FAZ 8).

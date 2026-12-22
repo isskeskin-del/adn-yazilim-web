@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { HukukSayfasi, KvkkEposta, Unvan } from "@/components/Hukuk";
-import { hukukTamamMi } from "@/lib/site";
+import { SITE, hukukTamamMi } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Gizlilik Politikası", aciklama: "adnyazilim.com web sitesinde hangi verilerin toplandığı, nasıl kullanıldığı ve nasıl korunduğu.", yol: "/gizlilik-politikasi/", indekslenmesin: !hukukTamamMi() });
+export const metadata = sayfaMeta({ baslik: "Gizlilik Politikası", aciklama: `${SITE.alanAdi} web sitesinde hangi verilerin toplandığı, nasıl kullanıldığı ve nasıl korunduğu.`, yol: "/gizlilik-politikasi/", indekslenmesin: !hukukTamamMi() });
 
 export default function Gizlilik() {
   return (
     <HukukSayfasi baslik="Gizlilik Politikası" yol="/gizlilik-politikasi/" guncelleme="22 Aralık 2026">
-      <p>Bu politika, <Unvan /> tarafından işletilen adnyazilim.com web sitesinin ziyaretçi verilerini nasıl ele aldığını açıklar.</p>
+      <p>Bu politika, <Unvan /> tarafından işletilen {SITE.alanAdi} web sitesinin ziyaretçi verilerini nasıl ele aldığını açıklar.</p>
       <h2>Sitede neyi toplamıyoruz?</h2>
       <p>Site şu anda ziyaretçi takibi, reklam ya da analiz amaçlı çerez ve üçüncü taraf takip kodu kullanmamaktadır. Yazı tipleri ve görseller kendi sunucumuzdan yüklenir; sayfayı açtığınızda üçüncü taraf bir servise istek gönderilmez.</p>
       <h2>Formlar</h2>

@@ -18,6 +18,7 @@ export function AltBilgi() {
             <p className="ust-bosluk-5" style={{ maxWidth: "22rem" }}>{k.altBilgiMetni || `${SITE.imza} Kendi ürünlerimizi geliştirir, işletmenize özel yazılımı aynı mühendislik standardıyla kurarız.`}</p>
             {eposta ? <p><a href={`mailto:${eposta}`}>{eposta}</a></p> : null}
             {telefon ? <p><a href={`tel:${telefon.replace(/\s/g, "")}`}>{telefon}</a></p> : null}
+            {SIRKET.whatsapp ? <p><a href={`https://wa.me/${SIRKET.whatsapp}`} rel="noopener noreferrer">WhatsApp’tan yazın</a></p> : null}
             {k.sosyal.length ? <ul className="alt__sosyal">{k.sosyal.map((s) => <li key={s.url}><a href={s.url} rel="noopener noreferrer me">{s.ad}</a></li>)}</ul> : null}
           </div>
           <div>

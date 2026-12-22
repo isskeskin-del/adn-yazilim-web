@@ -7,7 +7,7 @@ const eksik = [...blok.matchAll(/^\s+(\w+): null,/gm)].map((m) => m[1]);
 const engel = [], uyari = [];
 
 if (eksik.length) engel.push(`SIRKET alanları boş (src/lib/site.ts): ${eksik.join(", ")} — hukuki sayfalar noindex ve taslak uyarılı kalır.`);
-if (!process.env.NEXT_PUBLIC_SITE_URL) uyari.push("NEXT_PUBLIC_SITE_URL tanımsız → varsayılan https://adnyazilim.com kullanılır (alan adı gerçekten bu mu?).");
+if (!process.env.NEXT_PUBLIC_SITE_URL) uyari.push(`Site adresi: ${site.match(/VARSAYILAN_URL = "([^"]+)"/)?.[1]} (src/lib/site.ts → VARSAYILAN_URL). Alan adı bağlandıysa güncelleyin.`);
 uyari.push("Form teslimi barındırma ortam değişkenleriyle yapılır (TALEP_WEBHOOK_URL ya da RESEND_API_KEY+TALEP_ALICI+TALEP_GONDEREN); yoksa form 503 döner. Bkz. docs/DEPLOYMENT_GUIDE.md");
 uyari.push("KVKK metnindeki sağlayıcılar/yurt dışı aktarım ve saklama süresi alanları doldurulmalı; metin hukukçuya inceletilmeli.");
 uyari.push("Marka tescil (TÜRKPATENT) benzerlik araştırması yapılmadı.");

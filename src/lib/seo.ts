@@ -101,7 +101,7 @@ export function softwareLd() {
   };
 }
 
-export function articleLd(a: { baslik: string; aciklama: string; yol: string; yayin: string; guncelleme?: string; gorsel?: string; etiketler?: string[]; kategori?: string }) {
+export function articleLd(a: { baslik: string; aciklama: string; yol: string; yayin: string; guncelleme?: string; gorsel?: string; etiketler?: string[]; kategori?: string; yazar?: string }) {
   return {
     "@type": "Article",
     headline: a.baslik,
@@ -111,7 +111,7 @@ export function articleLd(a: { baslik: string; aciklama: string; yol: string; ya
     datePublished: a.yayin,
     dateModified: a.guncelleme ?? a.yayin,
     inLanguage: "tr-TR",
-    author: { "@id": orgId() },
+    author: a.yazar && a.yazar !== SITE.ad ? { "@type": "Person", name: a.yazar, url: mutlak("/hakkimizda/"), worksFor: { "@id": orgId() } } : { "@id": orgId() },
     publisher: { "@id": orgId() },
     image: mutlak(a.gorsel ?? VARSAYILAN_OG),
     ...(a.kategori ? { articleSection: a.kategori } : {}),

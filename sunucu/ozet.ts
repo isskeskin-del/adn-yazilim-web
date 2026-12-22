@@ -34,7 +34,7 @@ export async function ozet(c: YonetimIstegi) {
       // Gerçek trafik verisi panelde üretilmez; yapılandırılmış dış araçlara bağlantı verilir.
       cloudflare: "https://dash.cloudflare.com/?to=/:account/web-analytics",
       searchConsole: "https://search.google.com/search-console",
-      pageSpeed: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(c.ortam.SITE_URL || "https://adnyazilim.com")}`,
+      pageSpeed: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(c.ortam.SITE_URL || new URL(c.istek.url).origin)}`,
     },
   });
 }

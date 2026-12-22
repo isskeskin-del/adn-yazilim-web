@@ -33,6 +33,7 @@
 | Hizmet | hizmet işletmesi yönetim yazılımı, proje bazlı maliyet | Ticari | `/sektorler/hizmet-isletmeleri/` | — | Düşük |
 | Problem: Excel | Excel ile işletme yönetimi, Excel'den programa geçiş | Bilgi / problem | `/kaynaklar/excelden-erpye-gecis/` | veri aktarımı hizmeti | Yüksek |
 | Problem: geçiş | ERP programına geçiş, ERP geçiş süreci | Bilgi | `/kaynaklar/erp-gecis-sureci/` | veri aktarımı | Orta |
+| Uzman görüşü | muhasebeci gözüyle ERP seçimi, ay sonu kapanış listesi | Bilgi → güven | `/kaynaklar/muhasebe-masasindan-erpye/` | `/hakkimizda/`, ana sayfa | Orta |
 | Problem: maliyet | üretim maliyeti hesaplama | Bilgi | (planlı içerik) | üretim | Orta |
 | Problem: stok | stok ve depo takibi | Bilgi | (planlı içerik) | toptan | Orta |
 

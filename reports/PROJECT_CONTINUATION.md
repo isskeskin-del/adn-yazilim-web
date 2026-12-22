@@ -17,6 +17,16 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 | 8 Yayın hazırlığı | KOŞULLU PASS — engel: SIRKET boş (marka-secenekleri 2026-12-22 silindi); yayın YAPILMADI | PHASE_08 |
 | 9 Yönetim paneli / CMS / başvuru / demo | KOŞULLU PASS — e2e 21/21, sunucu 50, birim 16, site 17; canlı Cloudflare kurulmadı | PHASE_09 |
 
+## Son değişiklik (2026-12-22, akşam)
+
+- Kurucu (İsmail Keskin, 13 yıl) ana sayfa bandı + Hakkımızda + yeni makale `muhasebe-masasindan-erpye`; kurucu verisi `src/lib/site.ts` → `KURUCU`.
+- `SIRKET`: geçici unvan, telefon, WhatsApp girildi. Hâlâ boş: e-posta, adres, il, vergi, MERSİS, KVKK başvuru e-postası → hukuki sayfalar taslak/noindex kalır.
+- Ekranlar okunur kırpımla gösterilir (`yakin`/`dar`, `scripts/images/build-images.mjs` → `KIRPIM`); yalnız kırpım üretmek için `node scripts/images/build-images.mjs --yalniz-kirpim`.
+- Bekleyen: ERP demo verisi altı aya doldurulup ekranlar yeniden çekilmeli (Genel Bakış grafiğinde üç ay var; şimdilik kırpım dışında).
+
+- **Canlı önizleme:** https://adn-yazilim-web.pages.dev (içerik panelden/D1’den gelir). Depoya eklenen yeni makale canlı D1’e kendiliğinden girmez; bu makale için `scripts/d1/kurucu-makalesi.sql` push’tan ÖNCE `wrangler d1 execute ... --remote --file` ile çalıştırılır.
+- **Alan adı henüz alınmadı** (kullanıcı 2026-12-23’te alacak); site geçici olarak pages.dev adresine göre derlenir. Geçişte: Cloudflare’de Custom domain ekle → `src/lib/site.ts` `VARSAYILAN_URL` değiştir → push. pages.dev adresi `public/_headers` ile arama motorlarına kapalıdır, öyle kalmalı.
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

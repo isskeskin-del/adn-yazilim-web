@@ -1,5 +1,5 @@
 import { Adres, HukukSayfasi, KvkkEposta, Unvan } from "@/components/Hukuk";
-import { hukukTamamMi } from "@/lib/site";
+import { SITE, hukukTamamMi } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 
 export const metadata = sayfaMeta({ baslik: "KVKK Aydınlatma Metni", aciklama: "ADN Yazılım web sitesi formları aracılığıyla işlenen kişisel veriler hakkında aydınlatma metni.", yol: "/kvkk-aydinlatma-metni/", indekslenmesin: !hukukTamamMi() });
@@ -7,7 +7,7 @@ export const metadata = sayfaMeta({ baslik: "KVKK Aydınlatma Metni", aciklama: 
 export default function KvkkAydinlatma() {
   return (
     <HukukSayfasi baslik="KVKK Aydınlatma Metni" yol="/kvkk-aydinlatma-metni/" guncelleme="22 Aralık 2026">
-      <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi kapsamında, <Unvan /> (“Şirket”) tarafından <strong>adnyazilim.com</strong> web sitesindeki formlar aracılığıyla işlenen kişisel veriler hakkında sizi bilgilendirmek amacıyla hazırlanmıştır.</p>
+      <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi kapsamında, <Unvan /> (“Şirket”) tarafından <strong>{SITE.alanAdi}</strong> web sitesindeki formlar aracılığıyla işlenen kişisel veriler hakkında sizi bilgilendirmek amacıyla hazırlanmıştır.</p>
       <h2>Veri sorumlusu</h2>
       <p><Unvan />, <Adres />.</p>
       <h2>İşlenen kişisel veriler</h2>

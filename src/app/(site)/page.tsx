@@ -3,10 +3,10 @@ import { Ekran } from "@/components/Ekran";
 import { CtaBant } from "@/components/CtaBant";
 import { HIZMETLER } from "@/content/hizmetler";
 import { SEKTORLER } from "@/content/sektorler";
-import { CTA } from "@/lib/site";
+import { CTA, KURUCU } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 import { anaSayfa, medya } from "@/lib/icerik";
-import { makaleler } from "@/lib/kaynaklar";
+import { makaleler, makaleYolu } from "@/lib/kaynaklar";
 import { EkBloklar } from "@/components/EkBloklar";
 
 export const metadata = sayfaMeta({
@@ -16,17 +16,18 @@ export const metadata = sayfaMeta({
 });
 
 const ALANLAR = [
-  { no: "01", ad: "ADN ERP", yol: "/urunler/adn-erp/", metin: "Finanstan üretime, şantiyeden insan kaynaklarına; çok firmalı, modüler ERP ürünümüz." },
-  { no: "02", ad: "Özel yazılım", yol: "/hizmetler/ozel-yazilim-gelistirme/", metin: "Hazır paketlerin karşılamadığı süreçler için, sahibi siz olduğunuz masaüstü ve web uygulamaları." },
-  { no: "03", ad: "Entegrasyon ve otomasyon", yol: "/hizmetler/yazilim-entegrasyonu/", metin: "Programlarınızı konuşturan, veriyi elle taşımaya son veren ve onayları yürüten akışlar." },
-  { no: "04", ad: "Veri ve yapay zekâ", yol: "/hizmetler/veri-analitigi/", metin: "Kaynağına kadar inilebilen göstergeler ve ölçülebilir işlerde, verinizi koruyan yapay zekâ." },
+  { no: "01", ad: "ADN ERP", yol: "/urunler/adn-erp/" },
+  { no: "02", ad: "Özel yazılım", yol: "/hizmetler/ozel-yazilim-gelistirme/" },
+  { no: "03", ad: "Entegrasyon ve otomasyon", yol: "/hizmetler/yazilim-entegrasyonu/" },
+  { no: "04", ad: "Veri ve yapay zekâ", yol: "/hizmetler/veri-analitigi/" },
 ];
 
 export default function AnaSayfa() {
   // Panelde (Ayarlar → Ana sayfa) yayınlanmış alanlar; boş bırakılan alan koddaki metni kullanır.
   const a = anaSayfa();
+  const kurucuYazisi = makaleYolu(KURUCU.makaleSlug);
   const gorsel = medya(a.anaGorsel);
-  const birincil = a.ctaBirincil ?? CTA.birincil, ikincil = a.ctaIkincil ?? CTA.ikincil;
+  const birincil = a.ctaBirincil ?? CTA.demo, ikincil = a.ctaIkincil ?? CTA.birincil;
   const oneCikan = a.oneCikanMakaleler.map((sl) => makaleler().find((m) => m.slug === sl)).filter((m): m is NonNullable<typeof m> => Boolean(m));
   return (
     <>
@@ -57,28 +58,8 @@ export default function AnaSayfa() {
             {gorsel ? (
               // eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarım
               <img src={gorsel.url} alt={gorsel.alt} width={gorsel.genislik} height={gorsel.yukseklik} fetchPriority="high" style={{ width: "100%", height: "auto" }} />
-            ) : <Ekran ad="genel-bakis" oncelikli boyutlar="(max-width: 900px) 100vw, 75vw" aciklama="ADN ERP — Genel Bakış: kasa, alacak, borç ve stok değeri tek ekranda" />}
+            ) : <Ekran ad="karlilik" oncelikli boyutlar="(max-width: 900px) 100vw, 75vw" aciklama="ADN ERP — Yönetici Özeti: seçtiğiniz dönemin cirosu, maliyeti ve satın alması" />}
           </div>
-        </div>
-      </section>
-
-      <section className="bolum kap" aria-labelledby="ne-yapiyoruz">
-        <div className="iki-sutun">
-          <div>
-            <p className="etiket">01 — Ne yapıyoruz</p>
-            <h2 id="ne-yapiyoruz" className="baslik-2">Bir ürün, üç hizmet alanı, tek standart.</h2>
-          </div>
-          <ol className="dizin">
-            {ALANLAR.map((a) => (
-              <li key={a.no}>
-                <span className="dizin__no">{a.no}</span>
-                <div>
-                  <h3 className="baslik-3"><Link href={a.yol} style={{ color: "inherit", textDecoration: "none" }}>{a.ad}</Link></h3>
-                  <p className="kucuk" style={{ fontSize: "1rem" }}>{a.metin}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
@@ -86,7 +67,7 @@ export default function AnaSayfa() {
         <div className="kap">
           <div className="erp-bant__ust">
             <div>
-              <p className="etiket">02 — Amiral gemisi ürün</p>
+              <p className="etiket">01 — Amiral gemisi ürün</p>
               <h2 id="erp-baslik" className="baslik-2">{a.urunBaslik || "ADN ERP: işletmenin tamamı, tek veritabanında."}</h2>
               <p className="giris ust-bosluk-5">{a.urunAciklama || "Cari, kasa-banka, muhasebe, stok, satın alma, satış, üretim, proje ve şantiye, insan kaynakları. Her firma verisi veritabanı düzeyinde ayrılır; her işlem kim, ne zaman, ne yaptı diye kayıt altındadır."}</p>
               <div className="rakamlar">
@@ -99,7 +80,24 @@ export default function AnaSayfa() {
                 <Link className="ok-baglanti" href="/urunler/adn-erp/moduller/">Modüller ve durumları</Link>
               </div>
             </div>
-            <Ekran ad="fiyat-analizi" boyutlar="(max-width: 900px) 100vw, 55vw" />
+            <div className="erp-bant__ekranlar">
+              <Ekran ad="vade-takibi" boyutlar="(max-width: 900px) 100vw, 55vw" aciklama="Vade takibi: geciken ve yaklaşan alacaklar" />
+              <Ekran ad="nakit-akisi" boyutlar="(max-width: 900px) 100vw, 55vw" aciklama="13 haftalık nakit akışı tahmini" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="kurucu-bant kap" aria-labelledby="kurucu-baslik">
+        <div className="iki-sutun">
+          <div>
+            <p className="etiket">Arkasındaki deneyim</p>
+            <p className="kurucu-bant__rakam"><strong>13 yıl</strong><span>muhasebe ve finans</span></p>
+          </div>
+          <div>
+            <h2 id="kurucu-baslik" className="baslik-2">Mizanı tutturmanın ne demek olduğunu biliyoruz.</h2>
+            <p className="giris ust-bosluk-5">Kurucumuz {KURUCU.ad}, muhasebe ve finansın içinden geliyor. ADN ERP’nin kuralları; ay sonu kapatan, cari mutabakatı yapan ve vade kovalayan birinin gözüyle yazıldı.</p>
+            <p className="ust-bosluk-5">{kurucuYazisi ? <Link className="ok-baglanti" href={kurucuYazisi}>13 yılda öğrendiklerini okuyun</Link> : <Link className="ok-baglanti" href={KURUCU.yol}>Kurucumuzu tanıyın</Link>}</p>
           </div>
         </div>
       </section>
@@ -107,7 +105,7 @@ export default function AnaSayfa() {
       <section className="bolum kap" aria-labelledby="hizmetler-baslik">
         <div className="iki-sutun">
           <div>
-            <p className="etiket">03 — Hizmetler</p>
+            <p className="etiket">02 — Hizmetler</p>
             <h2 id="hizmetler-baslik" className="baslik-2">{a.hizmetBaslik || "Hazır yazılımın bittiği yerden başlıyoruz."}</h2>
             <p className="kucuk ust-bosluk-5" style={{ fontSize: "1rem" }}>{a.hizmetAciklama || "İhtiyacınız hazır bir ürünle karşılanıyorsa bunu ilk görüşmede söyleriz."}</p>
           </div>
@@ -127,15 +125,15 @@ export default function AnaSayfa() {
 
       <section className="bolum kemik" aria-labelledby="sektor-baslik">
         <div className="kap">
-          <p className="etiket">04 — Sektörler</p>
+          <p className="etiket">03 — Sektörler</p>
           <h2 id="sektor-baslik" className="baslik-2 alt-bosluk-7" style={{ maxWidth: "20em" }}>{a.sektorBaslik || "Her sektörün tıkandığı yer farklıdır."}</h2>
-          <ul className="satirlar">
+          <ul className="kartlar">
             {SEKTORLER.map((s) => (
               <li key={s.slug}>
                 <Link href={`/sektorler/${s.slug}/`}>
-                  <span className="satirlar__ad">{s.ad}</span>
-                  <span className="satirlar__aciklama">{s.ozet}</span>
-                  <span className="satirlar__ok" aria-hidden="true">→</span>
+                  <span className="kartlar__ad">{s.ad}</span>
+                  <span className="kartlar__aciklama">{s.ozet}</span>
+                  <span className="kartlar__ok" aria-hidden="true">→</span>
                 </Link>
               </li>
             ))}
@@ -144,7 +142,7 @@ export default function AnaSayfa() {
       </section>
 
       <section className="bolum kap" aria-labelledby="surec-baslik">
-        <p className="etiket">05 — Çalışma biçimi</p>
+        <p className="etiket">04 — Çalışma biçimi</p>
         <h2 id="surec-baslik" className="baslik-2 alt-bosluk-7" style={{ maxWidth: "22em" }}>Kod yazmadan önce kuralı yazıyoruz.</h2>
         <ol className="adimlar">
           <li><h3>Dinleme</h3><p>İhtiyacı, kısıtları ve bugün işin nasıl yürüdüğünü anlarız.</p></li>

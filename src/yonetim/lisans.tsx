@@ -45,7 +45,7 @@ export function LisansTablosu({ liste, yenile, musteriGoster }: { liste: LisansS
   const iptal = async (l: LisansSatiri) => {
     const neden = { deger: "" };
     if (!(await onayla({ baslik: "Lisansı iptal et", tehlike: true, onayMetni: "İptal et", yazilacak: "İPTAL", metin: (
-      <><p><strong>{l.unvan}</strong> lisansı panelde iptal edilmiş olarak işaretlenir. Müşterinin bilgisayarındaki program bununla kendiliğinden durmaz.</p>
+      <><p><strong>{l.unvan}</strong> lisansı panelde iptal edilmiş olarak işaretlenir. Program bununla hemen durmaz: iptal listesini Lisans Stüdyosu’nda imzalayıp gönderince, siteye bağlı program en geç bir hafta içinde salt okunura döner. Siteye bağlı olmayan program etkilenmez.</p>
         <label className="yp-alan">Neden<input maxLength={300} onChange={(e) => { neden.deger = e.target.value; }} /></label></>
     ) }))) return;
     try { await gonder(`lisans/lisanslar/${l.id}/iptal`, { neden: neden.deger }); bildir("basari", "Lisans iptal edildi."); yenile(); } catch (e) { bildir("hata", hataMetni(e)); }

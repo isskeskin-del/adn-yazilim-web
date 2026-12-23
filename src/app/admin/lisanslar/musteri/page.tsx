@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { LISANS_PAKETLERI, SINIRSIZ_BITIS } from "@/lib/lisans-katalogu";
 import { ApiHatasi, al, gonder, guncelle, sil, tarihSaat } from "@/yonetim/api";
+import { KodFormu, KodListesi, KurulumTablosu, type KodSatiri, type KurulumSatiri } from "@/yonetim/etkinlestirme";
 import { DosyaYukle, LisansKapisi, LisansTablosu, TalepTablosu, modulAdi, musteriYolu, type LisansSatiri, type TalepSatiri } from "@/yonetim/lisans";
 import { Alan, Dugme, HataKutusu, Kart, Onay, SayfaBasligi, Secim, Yukleniyor, hataMetni, useBildir, useOnayla, useSorgu, useVeri } from "@/yonetim/ui";
 
 type Musteri = { id: string; unvan: string; yetkili: string | null; eposta: string | null; telefon: string | null; vergi_no: string | null; sehir: string | null; notlar: string | null; durum: string; basvuru_id: string | null; olusturma: string };
 type Olay = { id: number; lisans_id: string | null; olay: string; kullanici_adi: string | null; zaman: string };
-type Detay = { musteri: Musteri; lisanslar: LisansSatiri[]; talepler: TalepSatiri[]; olaylar: Olay[] };
+type Detay = { musteri: Musteri; lisanslar: LisansSatiri[]; talepler: TalepSatiri[]; olaylar: Olay[]; kodlar: KodSatiri[]; kurulumlar: KurulumSatiri[] };
 type Form = { unvan: string; yetkili: string; eposta: string; telefon: string; vergiNo: string; sehir: string; notlar: string; durum: string };
 const BOS: Form = { unvan: "", yetkili: "", eposta: "", telefon: "", vergiNo: "", sehir: "", notlar: "", durum: "aday" };
 const GERI = { ad: "Lisanslar", yol: "/admin/lisanslar/" };
@@ -62,7 +63,7 @@ function MusteriFormu({ ilk, dugme, kaydet }: { ilk: Form; dugme: string; kaydet
 
 function Ayrinti({ id }: { id: string }) {
   const { veri, hata, yenile } = useVeri<Detay>(`lisans/musteriler/${encodeURIComponent(id)}`);
-  const [talepAcik, setTalepAcik] = useState(false);
+  const [acik, setAcik] = useState<"talep" | "kod" | null>(null);
   const bildir = useBildir(), onayla = useOnayla();
   if (hata) return <><SayfaBasligi baslik="Müşteri" geri={GERI} /><HataKutusu metin={hata} /></>;
   if (!veri) return <Yukleniyor />;
@@ -73,16 +74,19 @@ function Ayrinti({ id }: { id: string }) {
   };
   return (
     <>
-      <SayfaBasligi baslik={m.unvan} geri={GERI} aciklama={`Kayıt: ${tarihSaat(m.olusturma)}`} eylemler={<><DosyaYukle musteri={m} bitti={yenile} /><Dugme tur="birincil" onClick={() => setTalepAcik(true)}>+ Lisans talebi</Dugme></>} />
-      {talepAcik ? <TalepFormu musteri={m} lisanslar={veri.lisanslar.filter((l) => l.durum === "aktif")} kapat={() => setTalepAcik(false)} olustu={() => { setTalepAcik(false); yenile(); }} /> : null}
+      <SayfaBasligi baslik={m.unvan} geri={GERI} aciklama={`Kayıt: ${tarihSaat(m.olusturma)}`} eylemler={<><DosyaYukle musteri={m} bitti={yenile} /><Dugme onClick={() => setAcik("talep")}>+ Lisans talebi</Dugme><Dugme tur="birincil" onClick={() => setAcik("kod")}>Etkinleştirme kodu üret</Dugme></>} />
+      {acik === "kod" ? <KodFormu musteriId={m.id} lisanslar={veri.lisanslar.filter((l) => l.durum === "aktif")} kapat={() => setAcik(null)} olustu={yenile} /> : null}
+      {acik === "talep" ? <TalepFormu musteri={m} lisanslar={veri.lisanslar.filter((l) => l.durum === "aktif")} kapat={() => setAcik(null)} olustu={() => { setAcik(null); yenile(); }} /> : null}
       <Kart baslik="Lisanslar"><LisansTablosu liste={veri.lisanslar} yenile={yenile} /></Kart>
       <Kart baslik="Talepler"><TalepTablosu liste={veri.talepler} yenile={yenile} /></Kart>
+      <Kart baslik="Siteye bağlı programlar"><KurulumTablosu liste={veri.kurulumlar} yenile={yenile} /></Kart>
       <div className="yp-iki">
         <Kart baslik="Müşteri bilgileri">
           <MusteriFormu key={`${m.id}-${m.durum}`} dugme="Değişiklikleri kaydet" ilk={{ unvan: m.unvan, yetkili: m.yetkili ?? "", eposta: m.eposta ?? "", telefon: m.telefon ?? "", vergiNo: m.vergi_no ?? "", sehir: m.sehir ?? "", notlar: m.notlar ?? "", durum: m.durum }}
             kaydet={async (f) => { await guncelle(`lisans/musteriler/${m.id}`, f); bildir("basari", "Müşteri bilgileri kaydedildi."); yenile(); }} />
         </Kart>
         <aside>
+          <Kart baslik="Etkinleştirme kodları"><KodListesi liste={veri.kodlar} yenile={yenile} /></Kart>
           <Kart baslik="Geçmiş"><ul className="yp-akis">{veri.olaylar.map((o) => <li key={o.id}><span>{o.olay}</span><span className="yp-soluk yp-kucuk">{o.kullanici_adi} · {tarihSaat(o.zaman)}</span></li>)}</ul></Kart>
           {m.basvuru_id ? <Kart baslik="Başvuru"><a href={`/admin/basvurular/detay/?id=${encodeURIComponent(m.basvuru_id)}`}>Bu müşterinin başvurusunu aç</a></Kart> : null}
           {!veri.lisanslar.length && !veri.talepler.length ? <Kart baslik="Kaydı sil"><p className="yp-soluk yp-kucuk">Lisansı ya da talebi olan müşteri silinmez, pasife alınır.</p><Dugme tur="tehlike" onClick={kaldir}>Müşteriyi sil</Dugme></Kart> : null}

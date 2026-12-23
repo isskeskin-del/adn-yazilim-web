@@ -6,7 +6,7 @@ export const metadata = sayfaMeta({ baslik: "KVKK Aydınlatma Metni", aciklama: 
 
 export default function KvkkAydinlatma() {
   return (
-    <HukukSayfasi baslik="KVKK Aydınlatma Metni" yol="/kvkk-aydinlatma-metni/" guncelleme="22 Aralık 2026">
+    <HukukSayfasi baslik="KVKK Aydınlatma Metni" yol="/kvkk-aydinlatma-metni/" guncelleme="23 Aralık 2026">
       <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi kapsamında, <Unvan /> (“Şirket”) tarafından <strong>{SITE.alanAdi}</strong> web sitesindeki formlar aracılığıyla işlenen kişisel veriler hakkında sizi bilgilendirmek amacıyla hazırlanmıştır.</p>
       <h2>Veri sorumlusu</h2>
       <p><Unvan />, <Adres />.</p>
@@ -23,6 +23,8 @@ export default function KvkkAydinlatma() {
         <li>Form güvenliğinin sağlanması ve kötüye kullanımın önlenmesi — meşru menfaat (KVKK m.5/2-f).</li>
         <li>Ürün ve hizmetlerimizle ilgili bilgilendirme e-postaları — <strong>yalnız ayrıca izin verdiyseniz</strong>, açık rıza ve ticari ileti onayı. Bu izni vermemeniz talebinizin yanıtlanmasını etkilemez; izninizi her zaman geri alabilirsiniz.</li>
       </ul>
+      <h2>ADN ERP programının siteyle bağlantısı</h2>
+      <p>ADN ERP, müşterimiz programda etkinleştirme kodunu girmedikçe bu siteye bağlanmaz. Kod girilirse lisansın teslimi ve denetimi için şu bilgiler gönderilir: etkinleştirme kodu, programdaki firma numarası ve unvanı, program sürümü, yüklü lisans numarası, etkin kullanıcı sayısı, bilgisayarın tek yönlü özeti ve veritabanının o bilgisayarda olup olmadığı. Bağlantı kurulduktan sonra program haftada bir denetim yapar. Cari hesap, fatura, personel, bordro, muhasebe verisi ve parola <strong>gönderilmez</strong>. Hukuki sebep, sözleşmenin ifası (KVKK m.5/2-c) ve lisansın korunmasındaki meşru menfaattir (KVKK m.5/2-f).</p>
       <h2>Aktarım</h2>
       <p>Form verileri, sitenin barındırma ve e-posta iletim hizmetlerini sağlayan altyapı sağlayıcıları üzerinden iletilir. Bu sağlayıcıların bir kısmı yurt dışında bulunabilir. Kullanılan sağlayıcılar ve yurt dışı aktarımın dayanağı yayın öncesi bu bölümde belirtilecektir: <mark className="doldurulacak">[Sağlayıcılar ve aktarım dayanağı — yayın öncesi doldurulacak]</mark></p>
       <h2>Saklama süresi</h2>

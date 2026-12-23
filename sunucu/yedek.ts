@@ -12,7 +12,9 @@ export const YEDEK_SURUMU = 1;
 /** Geri yükleme sırası (yabancı anahtarlara göre: önce üst tablolar). */
 export const YEDEK_TABLOLARI = ["kategoriler", "etiketler", "sayfalar", "makaleler", "revizyonlar", "yonlendirmeler", "ayarlar", "medya", "demo_surumleri", "basvurular", "basvuru_notlari"] as const;
 /** Sonradan eklenen lisans tabloları: bunları içermeyen eski yedek geri yüklenirse mevcut lisans kayıtlarına DOKUNULMAZ. */
-export const LISANS_TABLOLARI = ["musteriler", "lisanslar", "lisans_talepleri", "lisans_olaylari"] as const;
+export const LISANS_TABLOLARI = ["musteriler", "lisanslar", "lisans_talepleri", "lisans_olaylari", "kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"] as const;
+/** 0006 ile gelenler: bunlardan önce alınmış yedekte yoktur; o zaman geri yükleme bu tabloları silmez (imzalı iptal listesi kaybolmaz; kurulumlar müşteriyle birlikte düşer). Kısa ömürlü etkinleştirme kodları yedeklenmez. */
+const SONRADAN: readonly string[] = ["kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"];
 const TUM_TABLOLAR = [...YEDEK_TABLOLARI, ...LISANS_TABLOLARI] as const;
 type Tablo = (typeof TUM_TABLOLAR)[number];
 
@@ -70,7 +72,7 @@ export async function yedekGeriYukle(c: YonetimIstegi) {
   const sayilar: Record<string, number> = {};
   const lisansVar = LISANS_TABLOLARI.some((t) => y.tablolar![t] !== undefined);
   if (LISANS_TABLOLARI.some((t) => (y.tablolar![t] as unknown[] | undefined)?.length)) ikiAdimIste(c);
-  const yuklenecek: readonly Tablo[] = lisansVar ? TUM_TABLOLAR : YEDEK_TABLOLARI;
+  const yuklenecek: readonly Tablo[] = (lisansVar ? TUM_TABLOLAR : YEDEK_TABLOLARI).filter((t) => !(SONRADAN.includes(t) && y.tablolar![t] === undefined));
   for (const t of [...yuklenecek].reverse()) ifadeler.push(c.ortam.DB.prepare(`DELETE FROM ${t}`));
   for (const t of yuklenecek) {
     const satirlar = y.tablolar[t];

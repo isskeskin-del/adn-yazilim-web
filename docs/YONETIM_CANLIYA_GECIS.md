@@ -104,7 +104,9 @@ Telefon ve kurtarma kodları kaybolursa: iki adımlı doğrulaması açık başk
 npx wrangler d1 execute DB --remote --command "DELETE FROM iki_adim WHERE kullanici_id = (SELECT id FROM kullanicilar WHERE kullanici_adi = 'KULLANICI-ADI')"
 ```
 
-Paneldeki "İptal et" yalnız kayıttır; müşterinin bilgisayarındaki programı durdurmaz.
+**Kodla etkinleştirme (L4):** `0006_etkinlestirme.sql` kod gönderilmeden ÖNCE uygulanır (panel özeti ve yedek yeni tabloları okur). Yeni gizli değer gerekmez. Müşteri tarafı 0191'i içeren ERP paketini ister.
+
+Paneldeki "İptal et" tek başına programı durdurmaz: Stüdyo 2.3.0+ → 8 · Site Talepleri → "İptalleri imzala ve gönder" gerekir. Siteye bağlı program en geç bir haftada salt okunura döner; bağlı olmayan program etkilenmez.
 
 ## 8. Yayın öncesi denetim listesi
 

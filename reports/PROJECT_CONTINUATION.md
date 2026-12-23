@@ -35,6 +35,8 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 
 - **Stüdyo bağlantısı (L3, 2026-12-23) — CANLIDA, D1 0005 uygulandı:** `sunucu/studyo.ts`, `src/yonetim/studyo.tsx`, D1 `0005` (push'tan ÖNCE uygulanır), uçlar `/api/studyo/{talepler,lisans}`. Stüdyo tarafı ERP deposunda `tools/lisans_studyosu/site_baglanti.py` (2.2.0).
 
+- **Kodla etkinleştirme (L4, 2026-12-23) — CANLIDA, D1 0006 uygulandı:** `sunucu/etkinlestirme.ts`, `src/yonetim/etkinlestirme.tsx`, D1 `0006` (push'tan ÖNCE), uçlar `/api/erp/{etkinlestir,durum}` ve `/api/studyo/{iptaller,iptal-listesi}`, test `tests/sunucu/etkinlestirme.test.ts`. ERP tarafı `erp_app/licensing/etkinlestirme.py` (yeni ERP paketi gerekir). KVKK metnine bölüm eklendi.
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

@@ -16,6 +16,7 @@ import * as YD from "./yedek.ts";
 import * as IA from "./iki-adim.ts";
 import * as L from "./lisans.ts";
 import * as ST from "./studyo.ts";
+import * as E from "./etkinlestirme.ts";
 
 type Yontem = "GET" | "POST" | "PUT" | "DELETE";
 type Rota =
@@ -33,6 +34,10 @@ export const ROTALAR: Rota[] = [
   { y: G, yol: "/api/yedek/betik", acik: YD.yedekBetikUcu },     // Bearer YEDEK_ANAHTARI
   { y: G, yol: "/api/studyo/talepler", acik: ST.studyoTalepler }, // Bearer: panelden oluşturulan Stüdyo bağlantısı
   { y: P, yol: "/api/studyo/lisans", acik: ST.studyoLisans },
+  { y: G, yol: "/api/studyo/iptaller", acik: ST.studyoIptaller },
+  { y: P, yol: "/api/studyo/iptal-listesi", acik: ST.studyoIptalListesi },
+  { y: P, yol: "/api/erp/etkinlestir", acik: E.etkinlestir },     // tek kullanımlık kod; deneme sayısı sınırlı
+  { y: P, yol: "/api/erp/durum", acik: E.kurulumDurumu },         // Bearer: kurulumun kendi belirteci
   { y: G, yol: "/api/yonetim/kurulum", acik: K.kurulumDurumu },
   { y: P, yol: "/api/yonetim/kurulum", acik: K.kurulum },
   { y: P, yol: "/api/yonetim/giris", acik: K.giris },
@@ -123,6 +128,10 @@ export const ROTALAR: Rota[] = [
   { y: G, yol: "/api/yonetim/lisans/studyo", izin: "lisans", f: ST.baglantiListe },
   { y: P, yol: "/api/yonetim/lisans/studyo", izin: "lisans", f: ST.baglantiOlustur },
   { y: S, yol: "/api/yonetim/lisans/studyo/:id", izin: "lisans", f: ST.baglantiKaldir },
+  { y: P, yol: "/api/yonetim/lisans/musteriler/:id/kodlar", izin: "lisans", f: E.kodUret },
+  { y: P, yol: "/api/yonetim/lisans/kodlar/:id/iptal", izin: "lisans", f: E.kodIptal },
+  { y: G, yol: "/api/yonetim/lisans/kurulumlar", izin: "lisans", f: E.kurulumListe },
+  { y: S, yol: "/api/yonetim/lisans/kurulumlar/:id", izin: "lisans", f: E.kurulumKaldir },
 
   // ---- demo ----
   { y: G, yol: "/api/yonetim/demo", izin: "demo", f: D.demoListe },

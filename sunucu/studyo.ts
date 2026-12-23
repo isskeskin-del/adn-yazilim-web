@@ -7,6 +7,7 @@ import { denetimYaz } from "./denetim.ts";
 import { basarisizGirisYaz, girisSiniriDenetle } from "./kimlik.ts";
 import { parolaYenidenDogrula } from "./kullanicilar.ts";
 import { bekleyenTalepDosyalari, lisansKaydet } from "./lisans.ts";
+import { iptalDurumu, iptalListesiKaydet } from "./etkinlestirme.ts";
 import { parmakIzi } from "./lisans-belge.ts";
 
 const ON_EK = "adns_", GECERLILIK_GUN = 365, AZAMI_BAGLANTI = 5;
@@ -58,3 +59,8 @@ export async function studyoTalepler(c: AcikIstek) {
   return json({ anahtarParmakIzi: await parmakIzi(c.ortam.LISANS_GENEL_ANAHTAR), talepler: await bekleyenTalepDosyalari(s) });
 }
 export async function studyoLisans(c: AcikIstek) { return lisansKaydet(await studyoIstegi(c), true); }
+export async function studyoIptaller(c: AcikIstek) {
+  const s = await studyoIstegi(c), d = await iptalDurumu(s.ortam.DB);
+  return json({ anahtarParmakIzi: await parmakIzi(c.ortam.LISANS_GENEL_ANAHTAR), liste: d.liste, bekleyen: d.bekleyen.map((x) => ({ lisansId: x.id, unvan: x.unvan, firmaId: x.firma_id, neden: x.iptal_nedeni })) });
+}
+export async function studyoIptalListesi(c: AcikIstek) { return iptalListesiKaydet(await studyoIstegi(c)); }

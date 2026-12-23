@@ -1,18 +1,19 @@
 // Lisanslar bölümü: müşteriler, talepler, imzalı lisanslar. Site lisans ÜRETMEZ: talep Lisans Stüdyosu'nda imzalanır, imzası doğrulanan dosya kaydedilir.
-// Buradaki "iptal" yalnız panel kaydıdır; müşterideki programı uzaktan durdurmaz.
+// "İptal" panel kaydıdır; siteye bağlı ERP'ye ancak Stüdyo'da imzalanan iptal listesiyle ulaşır.
 import type { YonetimIstegi } from "./baglam.ts";
 import type { D1Hazir } from "./tipler.ts";
 import { LISANS_PAKETLERI, SINIRSIZ_BITIS } from "../src/lib/lisans-katalogu.ts";
 import { IstekHatasi, govdeJson, json, metin, simdi, yeniId } from "./yanit.ts";
 import { denetimYaz } from "./denetim.ts";
 import { epostaDenetle } from "./kullanicilar.ts";
+import { iptalDurumu, kurulumlariOku } from "./etkinlestirme.ts";
 import { belgeDogrula, belgeHatasi, birYilSonra, katalogDenetle, kimlikDenetle, parmakIzi, talepMetni, talepOku, tarihDenetle, type TalepDosyasi } from "./lisans-belge.ts";
 
 export const YAKLASAN_GUN = 30;
 const MUSTERI_DURUMLARI = ["aday", "aktif", "pasif"];
-const bugun = () => simdi().slice(0, 10);
-const gunSonra = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
-const kisaId = (on: string, n: number) => `${on}-${crypto.randomUUID().replace(/-/g, "").slice(0, n)}`;
+export const bugun = () => simdi().slice(0, 10);
+export const gunSonra = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+export const kisaId = (on: string, n: number) => `${on}-${crypto.randomUUID().replace(/-/g, "").slice(0, n)}`;
 const kucuk = (s: string) => s.toLocaleLowerCase("tr-TR");
 const yok = (ne: string) => new IstekHatasi(404, "yok", `${ne} bulunamadı.`);
 
@@ -23,21 +24,21 @@ type Talep = Omit<Lisans, "imza_zamani" | "belge"> & { lisans_id: string; tur: s
 const LISANS_SUTUN = "l.id, l.musteri_id, l.firma_id, l.unvan, l.tur, l.paket_kodu, l.moduller, l.max_kullanici, l.baslangic, l.bitis, l.guncelleme_bitis, l.imza_zamani, l.durum, l.iptal_nedeni, l.olusturma";
 const cozumle = (r: Record<string, unknown>[]) => r.map((x) => ({ ...x, moduller: JSON.parse(String(x.moduller)) as string[] }));
 
-async function musteriGetirZorunlu(c: YonetimIstegi, id: unknown): Promise<Musteri> {
+export async function musteriGetirZorunlu(c: YonetimIstegi, id: unknown): Promise<Musteri> {
   const m = await c.ortam.DB.prepare("SELECT id, unvan, durum FROM musteriler WHERE id = ?").bind(String(id ?? "")).first<Musteri>();
   if (!m) throw yok("Müşteri");
   return m;
 }
-const olay = (c: YonetimIstegi, musteriId: string, lisansId: string | null, metni: string): D1Hazir =>
+export const olay = (c: YonetimIstegi, musteriId: string, lisansId: string | null, metni: string): D1Hazir =>
   c.ortam.DB.prepare("INSERT INTO lisans_olaylari (musteri_id, lisans_id, olay, kullanici_adi, zaman) VALUES (?,?,?,?,?)").bind(musteriId, lisansId, metni, c.k.kullaniciAdi, simdi());
 
 /** Bir ERP firması tek müşteriye aittir (bir müşterinin birden çok firması olabilir). İptal edilen talep bağ kurmaz. */
-async function firmaSahibi(c: YonetimIstegi, firmaId: string): Promise<string | null> {
-  return (await c.ortam.DB.prepare(`SELECT musteri_id FROM lisanslar WHERE firma_id = ?1
+export async function firmaSahibi(db: YonetimIstegi["ortam"]["DB"], firmaId: string): Promise<string | null> {
+  return (await db.prepare(`SELECT musteri_id FROM lisanslar WHERE firma_id = ?1
       UNION SELECT musteri_id FROM lisans_talepleri WHERE firma_id = ?1 AND durum <> 'iptal' LIMIT 1`).bind(firmaId).first<{ musteri_id: string }>())?.musteri_id ?? null;
 }
 async function musteriCoz(c: YonetimIstegi, firmaId: string, istenen: unknown): Promise<Musteri> {
-  const sahip = await firmaSahibi(c, firmaId);
+  const sahip = await firmaSahibi(c.ortam.DB, firmaId);
   if (sahip && istenen && sahip !== istenen) {
     const m = await musteriGetirZorunlu(c, sahip);
     throw new IstekHatasi(409, "firma", `Bu firma numarası “${m.unvan}” müşterisine kayıtlı.`);
@@ -51,7 +52,8 @@ export async function lisansOzet(c: YonetimIstegi) {
   const s = await c.ortam.DB.prepare(`SELECT (SELECT COUNT(*) FROM musteriler WHERE durum <> 'pasif') AS musteri, (SELECT COUNT(*) FROM lisans_talepleri WHERE durum = 'bekliyor') AS bekleyen,
       COUNT(*) AS aktif, COALESCE(SUM(guncelleme_bitis BETWEEN ?1 AND ?2), 0) AS hak_yaklasan, COALESCE(SUM(guncelleme_bitis < ?1), 0) AS hak_bitti,
       COALESCE(SUM(bitis <= ?2), 0) AS sure_yaklasan FROM lisanslar WHERE durum = 'aktif'`).bind(bugun(), gunSonra(YAKLASAN_GUN)).first();
-  return json({ ozet: s, yaklasanGun: YAKLASAN_GUN, anahtarParmakIzi: await parmakIzi(c.ortam.LISANS_GENEL_ANAHTAR) });
+  const iptal = await iptalDurumu(c.ortam.DB), kurulum = await kurulumlariOku(c.ortam.DB);
+  return json({ ozet: { ...s, iptal_bekleyen: iptal.bekleyen.length, kurulum: kurulum.length, kurulum_uyari: kurulum.filter((k) => k.uyari).length }, yaklasanGun: YAKLASAN_GUN, anahtarParmakIzi: await parmakIzi(c.ortam.LISANS_GENEL_ANAHTAR) });
 }
 
 // ---------- Müşteriler ----------
@@ -97,15 +99,16 @@ export async function musteriEkle(c: YonetimIstegi) {
 
 export async function musteriGetir(c: YonetimIstegi) {
   const id = c.p.id!, db = c.ortam.DB;
-  const [m, l, t, o] = await db.batch([
+  const [m, l, t, o, k] = await db.batch([
     db.prepare("SELECT id, unvan, yetkili, eposta, telefon, vergi_no, sehir, notlar, durum, basvuru_id, olusturma FROM musteriler WHERE id = ?").bind(id),
     db.prepare(`SELECT ${LISANS_SUTUN} FROM lisanslar l WHERE l.musteri_id = ? ORDER BY l.durum = 'aktif' DESC, l.imza_zamani DESC`).bind(id),
     db.prepare("SELECT * FROM lisans_talepleri WHERE musteri_id = ? ORDER BY olusturma DESC LIMIT 100").bind(id),
     db.prepare("SELECT id, lisans_id, olay, kullanici_adi, zaman FROM lisans_olaylari WHERE musteri_id = ? ORDER BY id DESC LIMIT 200").bind(id),
+    db.prepare("SELECT id, ipucu, tur, firma_id, paket_kodu, max_kullanici, bitis, aciklama, olusturan, olusturma, son_kullanma, kullanildi, iptal FROM etkinlestirme_kodlari WHERE musteri_id = ? ORDER BY olusturma DESC LIMIT 50").bind(id),
   ]);
   if (!m!.results[0]) throw yok("Müşteri");
   await denetimYaz(c.ortam, c.istek, c.k, "musteri.goruntule", "musteri", id);
-  return json({ musteri: m!.results[0], lisanslar: cozumle(l!.results), talepler: cozumle(t!.results), olaylar: o!.results });
+  return json({ musteri: m!.results[0], lisanslar: cozumle(l!.results), talepler: cozumle(t!.results), olaylar: o!.results, kodlar: k!.results, kurulumlar: await kurulumlariOku(db, id) });
 }
 
 export async function musteriGuncelle(c: YonetimIstegi) {
@@ -134,7 +137,8 @@ export async function talepListe(c: YonetimIstegi) {
   return json({ talepler: cozumle(r.results) });
 }
 
-async function talepYaz(c: YonetimIstegi, m: Musteri, t: TalepDosyasi, kaynak: "panel" | "dosya", aciklama: string) {
+/** `ek`: talep ile aynı işlemde yazılacaklar (biri başarısız olursa hiçbiri yazılmaz). */
+export async function talepYaz(c: YonetimIstegi, m: { id: string }, t: TalepDosyasi, kaynak: "panel" | "dosya", aciklama: string, ek: D1Hazir[] = []) {
   const db = c.ortam.DB, z = simdi();
   if (await db.prepare("SELECT 1 FROM lisanslar WHERE id = ?").bind(t.lisansId).first()) throw new IstekHatasi(409, "kayitli", "Bu talebin lisansı zaten imzalanıp kaydedilmiş.");
   try {
@@ -142,7 +146,7 @@ async function talepYaz(c: YonetimIstegi, m: Musteri, t: TalepDosyasi, kaynak: "
       db.prepare(`INSERT INTO lisans_talepleri (id, lisans_id, musteri_id, firma_id, unvan, tur, paket_kodu, moduller, max_kullanici, baslangic, bitis, guncelleme_bitis, kaynak, aciklama, olusturan, olusturma, guncelleme)
           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(t.talepId, t.lisansId, m.id, t.firmaId, t.unvan, t.tur, t.paketKodu, JSON.stringify(t.moduller), t.maxKullanici, t.baslangic, t.bitis, t.guncellemeBitis,
         kaynak, aciklama || null, c.k.kullaniciAdi, z, z),
-      olay(c, m.id, t.lisansId, `Lisans talebi (${t.tur}): ${LISANS_PAKETLERI[t.paketKodu]!.ad}, ${t.maxKullanici} kullanıcı`),
+      olay(c, m.id, t.lisansId, `Lisans talebi (${t.tur}): ${LISANS_PAKETLERI[t.paketKodu]!.ad}, ${t.maxKullanici} kullanıcı`), ...ek,
     ]);
   } catch (e) {
     if (String(e).includes("UNIQUE")) throw new IstekHatasi(409, "acik-talep", "Bu firma için bekleyen bir talep var ya da bu talep daha önce yüklenmiş.");

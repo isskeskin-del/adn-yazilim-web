@@ -214,7 +214,7 @@ describe("yedek", () => {
     assert.ok(n >= 5);
     const geri = (v: unknown) => y.post("/api/yonetim/yedek/geri-yukle", { parola: GUCLU_PAROLA, onay: "GERİ YÜKLE", yedek: v });
     const eski = structuredClone(yedek);
-    for (const k of ["musteriler", "lisanslar", "lisans_talepleri", "lisans_olaylari"]) delete eski.tablolar[k];
+    for (const k of ["musteriler", "lisanslar", "lisans_talepleri", "lisans_olaylari", "kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"]) delete eski.tablolar[k];
     assert.equal((await geri(eski)).durum, 200); assert.equal(await say(), n);
     await t.ortam.DB.prepare("DELETE FROM lisanslar").run();
     const r = await geri(yedek);

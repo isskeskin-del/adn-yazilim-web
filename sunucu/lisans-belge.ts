@@ -84,14 +84,25 @@ function alanlar(d: Record<string, unknown>): LisansAlanlari {
   };
 }
 
+const imzaGecerli = async (anahtar: CryptoKey, yuk: unknown, imza: string) => {
+  try { return await crypto.subtle.verify({ name: "Ed25519" }, anahtar, b64Coz(imza), new TextEncoder().encode(kanonik(yuk))); } catch { return false; }
+};
+
+/** Lisans Stüdyosu'nun imzaladığı iptal listesi (ERP'de licensing/iptal_listesi.py ile aynı biçim). */
+export async function iptalListesiDogrula(metin: unknown, genelAnahtar: string | undefined) {
+  const anahtar = await acikAnahtar(genelAnahtar), d = typeof metin === "string" && metin.length <= 256 * 1024 ? (() => { try { return JSON.parse(metin); } catch { return null; } })() : null;
+  const y = d?.yuk;
+  if (!y || typeof y !== "object" || typeof d.imza !== "string" || !(await imzaGecerli(anahtar, y, d.imza))) throw belgeHatasi("İptal listesinin imzası geçersiz.");
+  if (y.surum !== 1 || y.tur !== "LISANS_IPTAL_LISTESI" || !Array.isArray(y.iptal_lisans_idleri) || !y.iptal_lisans_idleri.every((x: unknown) => typeof x === "string") || typeof y.olusturma !== "string") throw belgeHatasi("Bu dosya imzalı bir iptal listesi değil.");
+  return { idler: y.iptal_lisans_idleri as string[], imzaZamani: y.olusturma as string, metin: JSON.stringify({ yuk: y, imza: d.imza }) };
+}
+
 export async function belgeDogrula(metin: unknown, genelAnahtar: string | undefined): Promise<LisansBelgesi> {
   const anahtar = await acikAnahtar(genelAnahtar);
   const d = jsonOku(metin, "Lisans dosyası");
   const yuk = d.yuk as Record<string, unknown>;
   if (!yuk || typeof yuk !== "object" || Array.isArray(yuk) || typeof d.imza !== "string") throw belgeHatasi("Bu dosya imzalı bir lisans değil.");
-  let gecerli = false;
-  try { gecerli = await crypto.subtle.verify({ name: "Ed25519" }, anahtar, b64Coz(d.imza), new TextEncoder().encode(kanonik(yuk))); } catch { /* bozuk imza: geçersiz */ }
-  if (!gecerli) throw belgeHatasi("Lisans imzası geçersiz: dosya değiştirilmiş ya da ADN anahtarıyla imzalanmamış.");
+  if (!(await imzaGecerli(anahtar, yuk, d.imza))) throw belgeHatasi("Lisans imzası geçersiz: dosya değiştirilmiş ya da ADN anahtarıyla imzalanmamış.");
   if (yuk.surum !== 1) throw belgeHatasi("Desteklenmeyen lisans belge sürümü ya da türü.");
   const tur = yuk.tur ?? "STANDART", surum = yuk.paket_surumu ?? 1;
   if (tur !== "STANDART" && tur !== "DENEME") throw belgeHatasi("Bu imzalı dosya bir müşteri lisansı değil.");

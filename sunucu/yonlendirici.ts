@@ -13,6 +13,8 @@ import * as K from "./kullanicilar.ts";
 import * as Y from "./yayin.ts";
 import * as O from "./ozet.ts";
 import * as YD from "./yedek.ts";
+import * as IA from "./iki-adim.ts";
+import * as L from "./lisans.ts";
 
 type Yontem = "GET" | "POST" | "PUT" | "DELETE";
 type Rota =
@@ -40,6 +42,10 @@ export const ROTALAR: Rota[] = [
   { y: P, yol: "/api/yonetim/parola", izin: "oturum", f: K.parolaDegistir },
   { y: G, yol: "/api/yonetim/oturumlar", izin: "oturum", f: K.oturumlarim },
   { y: P, yol: "/api/yonetim/oturumlar/digerlerini-kapat", izin: "oturum", f: K.digerOturumlariKapat },
+  { y: G, yol: "/api/yonetim/iki-adim", izin: "oturum", f: IA.ikiAdimDurum },
+  { y: P, yol: "/api/yonetim/iki-adim/baslat", izin: "oturum", f: IA.ikiAdimBaslat },
+  { y: P, yol: "/api/yonetim/iki-adim/etkinlestir", izin: "oturum", f: IA.ikiAdimEtkinlestir },
+  { y: P, yol: "/api/yonetim/iki-adim/kapat", izin: "oturum", f: IA.ikiAdimKapat },
   { y: G, yol: "/api/yonetim/ozet", izin: "ozet", f: O.ozet },
 
   // ---- içerik ----
@@ -95,6 +101,23 @@ export const ROTALAR: Rota[] = [
   { y: P, yol: "/api/yonetim/basvurular/:id/demo-baglantilari", izin: "basvuru", f: DB.baglantiUret },
   { y: P, yol: "/api/yonetim/demo-baglantilari/:id/iptal", izin: "basvuru", f: DB.baglantiIptal },
 
+  // ---- lisanslar ("lisans" izni ayrıca iki adımlı doğrulama ister) ----
+  { y: G, yol: "/api/yonetim/lisans/ozet", izin: "lisans", f: L.lisansOzet },
+  { y: G, yol: "/api/yonetim/lisans/musteriler", izin: "lisans", f: L.musteriListe },
+  { y: P, yol: "/api/yonetim/lisans/musteriler", izin: "lisans", f: L.musteriEkle },
+  { y: G, yol: "/api/yonetim/lisans/musteriler/:id", izin: "lisans", f: L.musteriGetir },
+  { y: U, yol: "/api/yonetim/lisans/musteriler/:id", izin: "lisans", f: L.musteriGuncelle },
+  { y: S, yol: "/api/yonetim/lisans/musteriler/:id", izin: "lisans", f: L.musteriSil },
+  { y: G, yol: "/api/yonetim/lisans/talepler", izin: "lisans", f: L.talepListe },
+  { y: P, yol: "/api/yonetim/lisans/talepler", izin: "lisans", f: L.talepOlustur },
+  { y: P, yol: "/api/yonetim/lisans/talep-dosyasi", izin: "lisans", f: L.talepDosyaYukle },
+  { y: G, yol: "/api/yonetim/lisans/talepler/:id/dosya", izin: "lisans", f: L.talepDosyaIndir },
+  { y: P, yol: "/api/yonetim/lisans/talepler/:id/iptal", izin: "lisans", f: L.talepIptal },
+  { y: G, yol: "/api/yonetim/lisans/lisanslar", izin: "lisans", f: L.lisansListe },
+  { y: P, yol: "/api/yonetim/lisans/lisanslar", izin: "lisans", f: L.lisansYukle },
+  { y: G, yol: "/api/yonetim/lisans/lisanslar/:id/dosya", izin: "lisans", f: L.lisansDosyaIndir },
+  { y: P, yol: "/api/yonetim/lisans/lisanslar/:id/iptal", izin: "lisans", f: L.lisansIptal },
+
   // ---- demo ----
   { y: G, yol: "/api/yonetim/demo", izin: "demo", f: D.demoListe },
   { y: P, yol: "/api/yonetim/demo", izin: "demo", f: D.demoOlustur },
@@ -122,6 +145,7 @@ export const ROTALAR: Rota[] = [
   { y: U, yol: "/api/yonetim/kullanicilar/:id", izin: "kullanici", f: K.kullaniciGuncelle },
   { y: P, yol: "/api/yonetim/kullanicilar/:id/sifirlama", izin: "kullanici", f: K.kullaniciSifirlamaBaglantisi },
   { y: P, yol: "/api/yonetim/kullanicilar/:id/oturumlari-kapat", izin: "kullanici", f: K.kullaniciOturumlariniKapat },
+  { y: P, yol: "/api/yonetim/kullanicilar/:id/iki-adim-sifirla", izin: "kullanici", f: IA.ikiAdimSifirla },
   { y: G, yol: "/api/yonetim/denetim", izin: "denetim", f: O.denetimListe },
   { y: G, yol: "/api/yonetim/yedek", izin: "yedek", f: YD.yedekIndir },
   { y: G, yol: "/api/yonetim/yedek/liste", izin: "yedek", f: YD.yedekListe },
@@ -160,6 +184,7 @@ export async function apiIsle(istek: Request, ortam: Ortam, ctx: Baglam): Promis
       if (!k) throw new IstekHatasi(401, "oturum", "Oturum açmanız gerekiyor.");
       if (r.izin !== "oturum" && !izinVarMi(k.rol, r.izin)) throw new IstekHatasi(403, "yetki", "Bu işlem için yetkiniz yok.");
       csrfDenetle(istek, ortam);
+      if (r.izin === "lisans") IA.ikiAdimIste({ k });
       return await r.f({ ortam, istek, url, p, k, ctx });
     }
     return yolVar ? json({ hata: "yontem", mesaj: "Bu yöntem desteklenmiyor." }, 405) : json({ hata: "yok", mesaj: "Bulunamadı." }, 404);

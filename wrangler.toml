@@ -24,3 +24,5 @@ bucket_name = "adn-yazilim-demo"
 # SITE_URL bilerek yok: parola sıfırlama bağlantısı isteğin geldiği adresle üretilir (pages.dev ya da alan adı, ikisinde de doğru).
 OTURUM_BOSTA_DK = "120"
 OTURUM_AZAMI_SAAT = "12"
+# Lisans Stüdyosu'nun AÇIK anahtarı (gizli değildir; yalnız imza doğrular). Parmak izi: 6041-BDBF-DD68-34DF
+LISANS_GENEL_ANAHTAR = "MCowBQYDK2VwAyEA7gc+1OXnYcRqkamHr8ZABfWQVqwWm5+zvj+bGwfmPtg="

@@ -7,8 +7,8 @@ import { al, gonder } from "./api";
 import { BildirimSaglayici, OnaySaglayici, hataMetni, useBildir, useOnayla } from "./ui";
 import { Simge, type SimgeAdi } from "./simgeler";
 
-export type Izin = "ozet" | "icerik" | "medya" | "basvuru" | "demo" | "ayar" | "kullanici" | "yedek" | "denetim" | "yayin";
-export type Ben = { id: string; kullaniciAdi: string; ad: string; eposta: string | null; rol: "yonetici" | "editor"; izinler: Izin[] };
+export type Izin = "ozet" | "icerik" | "medya" | "basvuru" | "demo" | "ayar" | "kullanici" | "yedek" | "denetim" | "yayin" | "lisans";
+export type Ben = { id: string; kullaniciAdi: string; ad: string; eposta: string | null; rol: "yonetici" | "editor"; ikiAdim: boolean; izinler: Izin[] };
 
 const BenBaglam = createContext<Ben | null>(null);
 export const useBen = () => useContext(BenBaglam);
@@ -25,6 +25,7 @@ const MENU: { grup: string; ogeler: MenuOgesi[] }[] = [
   ] },
   { grup: "İş", ogeler: [
     { ad: "Başvurular", yol: "/admin/basvurular/", izin: "basvuru", simge: "basvuru" },
+    { ad: "Lisanslar", yol: "/admin/lisanslar/", izin: "lisans", simge: "lisans" },
     { ad: "ADN ERP demo", yol: "/admin/demo/", izin: "demo", simge: "demo" },
   ] },
   { grup: "Site", ogeler: [

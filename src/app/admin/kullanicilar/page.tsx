@@ -4,7 +4,7 @@ import { ApiHatasi, gonder, guncelle, tarihSaat } from "@/yonetim/api";
 import { IzinGerekli, useBen } from "@/yonetim/Kabuk";
 import { Alan, BilgiKutusu, Dugme, HataKutusu, Kart, Rozet, SayfaBasligi, Secim, Yukleniyor, hataMetni, useBildir, useOnayla, useVeri } from "@/yonetim/ui";
 
-type K = { id: string; kullanici_adi: string; ad: string; eposta: string | null; rol: "yonetici" | "editor"; etkin: number; son_giris: string | null; olusturma: string; parola_var: number; oturum_sayisi: number };
+type K = { id: string; kullanici_adi: string; ad: string; eposta: string | null; rol: "yonetici" | "editor"; etkin: number; son_giris: string | null; olusturma: string; parola_var: number; iki_adim: number; oturum_sayisi: number };
 const ROLLER = [{ deger: "editor", ad: "Editör — içerik, medya, yayın" }, { deger: "yonetici", ad: "Yönetici — tüm yetkiler" }];
 
 export default function Kullanicilar() { return <IzinGerekli izin="kullanici"><Icerik /></IzinGerekli>; }
@@ -12,7 +12,7 @@ export default function Kullanicilar() { return <IzinGerekli izin="kullanici"><I
 function Icerik() {
   const { veri, hata, yenile } = useVeri<{ kullanicilar: K[] }>("kullanicilar");
   const [baglanti, setBaglanti] = useState<{ ad: string; url: string; sure: string } | null>(null);
-  const [yeni, setYeni] = useState(false);
+  const [yeni, setYeni] = useState(false), [kodSifirla, setKodSifirla] = useState<K | null>(null);
   const ben = useBen(), bildir = useBildir(), onayla = useOnayla();
   const tamUrl = (yol: string) => `${location.origin}${yol}`;
 
@@ -40,6 +40,7 @@ function Icerik() {
         </BilgiKutusu>
       ) : null}
       {yeni ? <YeniKullanici kapat={() => setYeni(false)} olustu={(ad, url) => { setYeni(false); setBaglanti({ ad, url: tamUrl(url), sure: "72 saat" }); yenile(); }} /> : null}
+      {kodSifirla ? <IkiAdimSifirla k={kodSifirla} kapat={() => { setKodSifirla(null); yenile(); }} /> : null}
       {hata ? <HataKutusu metin={hata} /> : !veri ? <Yukleniyor /> : (
         <div className="yp-tablo-sar">
           <table className="yp-tablo yp-tablo--yigin">
@@ -48,11 +49,12 @@ function Icerik() {
               <tr key={k.id}>
                 <td data-baslik="Kullanıcı"><strong>{k.kullanici_adi}</strong>{k.id === ben?.id ? <span className="yp-soluk"> (siz)</span> : null}<br /><span className="yp-soluk yp-kucuk">{k.ad}{k.eposta ? ` · ${k.eposta}` : ""}</span></td>
                 <td data-baslik="Rol">{k.id === ben?.id ? (k.rol === "yonetici" ? "Yönetici" : "Editör") : <select value={k.rol} onChange={(e) => rolDegis(k, e.target.value)} aria-label="Rol" style={{ width: "auto" }}>{ROLLER.map((r) => <option key={r.deger} value={r.deger}>{r.deger === "yonetici" ? "Yönetici" : "Editör"}</option>)}</select>}</td>
-                <td data-baslik="Durum">{k.etkin ? <Rozet durum="x" metin="Etkin" /> : <Rozet durum="arsiv" metin="Devre dışı" />}{!k.parola_var ? <> <Rozet durum="yukleniyor" metin="Parola belirlenmedi" /></> : null}<br /><span className="yp-soluk yp-kucuk">{k.oturum_sayisi} açık oturum</span></td>
+                <td data-baslik="Durum">{k.etkin ? <Rozet durum="x" metin="Etkin" /> : <Rozet durum="arsiv" metin="Devre dışı" />}{!k.parola_var ? <> <Rozet durum="yukleniyor" metin="Parola belirlenmedi" /></> : null}{k.iki_adim ? <> <Rozet durum="dogrulandi" metin="İki adımlı" /></> : null}<br /><span className="yp-soluk yp-kucuk">{k.oturum_sayisi} açık oturum</span></td>
                 <td data-baslik="Son giriş" className="yp-kucuk">{tarihSaat(k.son_giris)}</td>
                 <td className="yp-sag">{k.id !== ben?.id ? (
                   <div className="yp-eylemler" style={{ justifyContent: "flex-end" }}>
                     <Dugme kucuk onClick={() => sifirlama(k)}>Parola bağlantısı</Dugme>
+                    {k.iki_adim && ben?.ikiAdim ? <Dugme kucuk onClick={() => setKodSifirla(k)}>İki adımı sıfırla</Dugme> : null}
                     {k.oturum_sayisi ? <Dugme kucuk onClick={() => oturumKapat(k)}>Oturumları kapat</Dugme> : null}
                     <Dugme kucuk tur={k.etkin ? "tehlike" : "ikincil"} onClick={() => etkinlik(k)}>{k.etkin ? "Devre dışı bırak" : "Etkinleştir"}</Dugme>
                   </div>
@@ -63,7 +65,7 @@ function Icerik() {
         </div>
       )}
       <Kart baslik="Roller" className="ust-bosluk-6">
-        <dl className="yp-tanim"><dt>Yönetici</dt><dd>Tüm bölümler: başvurular, demo sürümleri, kullanıcılar, ayarlar, işlem kayıtları, yedekleme.</dd><dt>Editör</dt><dd>Sayfalar, Kaynak Merkezi, medya, SEO yönlendirmeleri ve siteyi güncelleme. Başvurulara (kişisel veri), demo dosyalarına ve ayarlara erişemez.</dd></dl>
+        <dl className="yp-tanim"><dt>Yönetici</dt><dd>Tüm bölümler: başvurular, lisanslar (iki adımlı doğrulama açıksa), demo sürümleri, kullanıcılar, ayarlar, işlem kayıtları, yedekleme.</dd><dt>Editör</dt><dd>Sayfalar, Kaynak Merkezi, medya, SEO yönlendirmeleri ve siteyi güncelleme. Başvurulara (kişisel veri), demo dosyalarına ve ayarlara erişemez.</dd></dl>
       </Kart>
     </>
   );
@@ -86,6 +88,19 @@ function YeniKullanici({ kapat, olustu }: { kapat: () => void; olustu: (ad: stri
         <Secim etiket="Rol" deger={f.rol} degistir={(v) => setF({ ...f, rol: v })} secenekler={ROLLER} hata={alanlar.rol} />
       </div>
       <div className="yp-eylemler ust-bosluk-4"><Dugme tur="birincil" onClick={ekle} devreDisi={!f.kullaniciAdi || !f.ad}>Oluştur ve bağlantı üret</Dugme><Dugme onClick={kapat}>Vazgeç</Dugme></div>
+    </Kart>
+  );
+}
+
+function IkiAdimSifirla({ k, kapat }: { k: K; kapat: () => void }) {
+  const [parola, setParola] = useState("");
+  const bildir = useBildir();
+  const sifirla = async () => { try { await gonder(`kullanicilar/${k.id}/iki-adim-sifirla`, { parola }); bildir("basari", "İki adımlı doğrulama sıfırlandı; kullanıcı yeniden kurabilir."); kapat(); } catch (e) { bildir("hata", hataMetni(e)); } };
+  return (
+    <Kart baslik={`${k.kullanici_adi}: iki adımlı doğrulamayı sıfırla`}>
+      <p className="yp-soluk">Telefonunu ve kurtarma kodlarını kaybeden kullanıcı için. Bundan sonra yalnız parolasıyla girer. İsteğin gerçekten ondan geldiğinden emin olun.</p>
+      <Alan etiket="Kendi parolanız" tip="password" deger={parola} degistir={setParola} otomatik="current-password" />
+      <div className="yp-eylemler ust-bosluk-4"><Dugme tur="tehlike" onClick={sifirla} devreDisi={!parola}>Sıfırla</Dugme><Dugme onClick={kapat}>Vazgeç</Dugme></div>
     </Kart>
   );
 }

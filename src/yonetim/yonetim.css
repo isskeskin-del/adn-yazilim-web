@@ -128,7 +128,8 @@
 
 /* Sayaç kartları */
 .yp-sayac-kart { background: #fff; border: 1px solid var(--yp-kenar); border-radius: var(--yp-r-buyuk); padding: 1rem 1.1rem 1.05rem; text-decoration: none; color: inherit !important; display: grid; gap: 0.15rem; box-shadow: var(--yp-golge); transition: border-color var(--gecis), box-shadow var(--gecis), transform var(--gecis); }
-a.yp-sayac-kart:hover { border-color: #bcd3fb; box-shadow: var(--yp-golge-yuk); transform: translateY(-1px); }
+button.yp-sayac-kart { font: inherit; text-align: left; cursor: pointer; align-content: space-between; }
+a.yp-sayac-kart:hover, button.yp-sayac-kart:hover { border-color: #bcd3fb; box-shadow: var(--yp-golge-yuk); transform: translateY(-1px); }
 .yp-sayac-kart__ust { display: flex; justify-content: space-between; align-items: center; color: var(--yp-ikincil); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; }
 .yp-sayac-kart__simge { width: 2rem; height: 2rem; border-radius: 8px; display: grid; place-items: center; background: var(--yp-vurgu-zemin); color: var(--yp-vurgu); }
 .yp-sayac-kart strong { display: block; font: 650 1.75rem/1.15 var(--f-sans); color: var(--yp-metin); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -155,7 +156,7 @@ a.yp-sayac-kart:hover { border-color: #bcd3fb; box-shadow: var(--yp-golge-yuk); 
 .yp-alan { display: grid; gap: 0.35rem; align-content: start; }
 .yp-alan--genis, .yp-form > .yp-onay, .yp-form > .yp-tam { grid-column: 1 / -1; }
 .yp-alan > label, label.yp-alan { font-weight: 600; font-size: 0.82rem; color: #26344d; }
-.yp input[type="text"], .yp input[type="email"], .yp input[type="password"], .yp input[type="url"], .yp input[type="number"], .yp input[type="date"], .yp input[type="search"], .yp input:not([type]), .yp select, .yp textarea,
+.yp input[type="text"], .yp input[type="email"], .yp input[type="tel"], .yp input[type="password"], .yp input[type="url"], .yp input[type="number"], .yp input[type="date"], .yp input[type="search"], .yp input:not([type]), .yp select, .yp textarea,
 .yp-yalin input, .yp-diyalog input, .yp-diyalog textarea, .yp-diyalog select {
   width: 100%; font: inherit; font-size: 0.875rem; min-height: 2.35rem; padding: 0.45rem 0.7rem; border: 1px solid var(--yp-kenar-koyu); border-radius: var(--yp-r); background: #fff; color: var(--yp-metin); transition: border-color var(--gecis), box-shadow var(--gecis);
 }
@@ -202,7 +203,7 @@ a.yp-sayac-kart:hover { border-color: #bcd3fb; box-shadow: var(--yp-golge-yuk); 
 .yp-rozet--kirmizi { background: #fdeeec; color: #9a2318; border-color: #f6cfca; }
 
 /* ---------- Sekmeler ---------- */
-.yp-sekmeler { display: flex; gap: 0.15rem; border-bottom: 1px solid var(--yp-kenar); margin-bottom: 1.35rem; overflow-x: auto; }
+.yp-sekmeler { display: flex; gap: 0.15rem; border-bottom: 1px solid var(--yp-kenar); margin-bottom: 1.35rem; overflow-x: auto; overflow-y: hidden; }
 .yp-sekmeler button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0.65rem 0.85rem; font: 600 0.84rem var(--yp-f); color: var(--yp-ikincil); cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; }
 .yp-sekmeler button:hover { color: var(--yp-metin); background: rgba(15, 28, 51, 0.03); }
 .yp-sekmeler button[aria-selected="true"] { color: var(--yp-vurgu); border-bottom-color: var(--yp-vurgu); }

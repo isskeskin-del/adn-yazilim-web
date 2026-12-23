@@ -31,6 +31,8 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 
 - **Fiyat/teklif (2026-12-23):** satış koşullarının tek kaynağı `src/content/fiyat.ts`; sayfa `/fiyat-teklifi/`, form türü `teklif` (D1'de `genel` + konu öneki). Büyüteç `Buyutec.tsx` (`data-buyut`), geri dönüş `GeriCubugu.tsx`, sektör çizimleri `public/images/sektor/`. Panelde düzenlenebilsin diye `scripts/d1/fiyat-sayfasi.sql`.
 
+- **Lisanslar (L2, 2026-12-23) — YERELDE TAMAM, CANLIDA DEĞİL, commit edilmedi:** `sunucu/{iki-adim,lisans-belge,lisans}.ts`, `src/app/admin/lisanslar/`, `src/yonetim/{lisans.tsx,karekod.ts}`, D1 `0004`. Site lisans ÜRETMEZ, Stüdyo'nun imzaladığını açık anahtarla doğrulayıp kaydeder; bölüm yalnız iki adımlı doğrulaması açık yöneticiye açık. Canlıya alma sırası: docs/YONETIM_CANLIYA_GECIS.md §7a (0004 push'tan ÖNCE). `src/lib/lisans-katalogu.ts` elle değiştirilmez: ERP deposunda `tools/site_lisans_katalogu.py` üretir. Test örneği `tests/sunucu/erp-lisans-ornegi.json` gerçek ERP aracıyla, saklanmayan tek kullanımlık anahtarla üretildi.
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

@@ -22,6 +22,9 @@ const ISLEM_ADLARI: Record<string, string> = {
   "basvuru.goruntule": "Başvuruyu görüntüledi", "basvuru.durum": "Başvuru durumunu değiştirdi", "basvuru.not": "Başvuruya not ekledi", "basvuru.csv": "Başvuruları CSV indirdi", "basvuru.anonimlestir": "Başvuruyu anonimleştirdi", "basvuru.saklama-temizle": "Süresi dolan başvuruları anonimleştirdi", "basvuru.bildirim-yeniden": "Bildirimi yeniden gönderdi", "demo-baglanti.olustur": "Demo indirme bağlantısı üretti", "demo-baglanti.iptal": "Demo indirme bağlantısını iptal etti",
   "demo.olustur": "Demo sürümü oluşturdu", "demo.bilgi": "Demo sürüm bilgisini güncelledi", "demo.yukleme-baslat": "Demo dosyası yüklemeye başladı", "demo.yukleme-tamam": "Demo dosyasını yükledi", "demo.yukleme-iptal": "Demo yüklemesini iptal etti",
   "demo.dogrulandi": "Demo dosyası SHA-256 doğrulandı", "demo.dogrulama-basarisiz": "Demo doğrulaması başarısız", "demo.yayinla": "Demo sürümü yayınladı", "demo.guncel": "Güncel demo sürümünü değiştirdi", "demo.arsivle": "Demo sürümünü arşivledi", "demo.geri-al": "Demo sürümünü geri aldı", "demo.sil": "Demo sürümünü sildi",
+  "giris.kod-hatali": "Hatalı doğrulama kodu girdi", "iki-adim.ac": "İki adımlı doğrulamayı açtı", "iki-adim.kapat": "İki adımlı doğrulamayı kapattı", "iki-adim.sifirla": "Kullanıcının iki adımlı doğrulamasını sıfırladı",
+  "musteri.ekle": "Müşteri ekledi", "musteri.goruntule": "Müşteriyi görüntüledi", "musteri.guncelle": "Müşteri bilgilerini güncelledi", "musteri.sil": "Müşteriyi sildi",
+  "lisans-talep.ekle": "Lisans talebi ekledi", "lisans-talep.indir": "İmza dosyasını indirdi", "lisans-talep.iptal": "Lisans talebini iptal etti", "lisans.kaydet": "İmzalı lisans kaydetti", "lisans.indir": "Lisans dosyasını indirdi", "lisans.iptal": "Lisansı iptal etti",
   "yedek.indir": "Yedek indirdi", "yedek.betik": "Otomatik yedek alındı", "yedek.geri-yukle": "Yedekten geri yükledi",
 };
 export const islemAdi = (kod: string) => ISLEM_ADLARI[kod] ?? kod;

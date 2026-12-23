@@ -6,19 +6,28 @@ import { IstekHatasi, json, simdi } from "./yanit.ts";
 import { denetimYaz } from "./denetim.ts";
 import { parolaYenidenDogrula } from "./kullanicilar.ts";
 import { anahtarDenetle } from "./yayin.ts";
+import { ikiAdimIste } from "./iki-adim.ts";
 
 export const YEDEK_SURUMU = 1;
 /** Geri yükleme sırası (yabancı anahtarlara göre: önce üst tablolar). */
 export const YEDEK_TABLOLARI = ["kategoriler", "etiketler", "sayfalar", "makaleler", "revizyonlar", "yonlendirmeler", "ayarlar", "medya", "demo_surumleri", "basvurular", "basvuru_notlari"] as const;
-type Tablo = (typeof YEDEK_TABLOLARI)[number];
+/** Sonradan eklenen lisans tabloları: bunları içermeyen eski yedek geri yüklenirse mevcut lisans kayıtlarına DOKUNULMAZ. */
+export const LISANS_TABLOLARI = ["musteriler", "lisanslar", "lisans_talepleri", "lisans_olaylari"] as const;
+const TUM_TABLOLAR = [...YEDEK_TABLOLARI, ...LISANS_TABLOLARI] as const;
+type Tablo = (typeof TUM_TABLOLAR)[number];
+
+/** Yedek dosyası müşteri kayıtlarını da taşır: kayıt varsa lisans bölümüyle aynı koşul (iki adımlı doğrulama) aranır. */
+async function musteriVerisiKapisi(c: YonetimIstegi) {
+  if (!c.k.ikiAdim && (await c.ortam.DB.prepare("SELECT 1 FROM musteriler LIMIT 1").first())) ikiAdimIste(c);
+}
 /** Denetim kaydının dışa yedeğe giren en yeni satır sayısı (D1 yanıt boyutu için üst sınır). */
 const DENETIM_YEDEK_SINIRI = 50_000;
 
 export async function yedekOlustur(ortam: Ortam) {
-  const sonuc = await ortam.DB.batch([...YEDEK_TABLOLARI.map((t) => ortam.DB.prepare(`SELECT * FROM ${t}`)), ortam.DB.prepare(`SELECT * FROM denetim ORDER BY zaman DESC LIMIT ${DENETIM_YEDEK_SINIRI}`)]);
-  const tablolar = Object.fromEntries(YEDEK_TABLOLARI.map((t, i) => [t, sonuc[i]?.results ?? []])) as Record<Tablo, Record<string, unknown>[]>;
+  const sonuc = await ortam.DB.batch([...TUM_TABLOLAR.map((t) => ortam.DB.prepare(`SELECT * FROM ${t}`)), ortam.DB.prepare(`SELECT * FROM denetim ORDER BY zaman DESC LIMIT ${DENETIM_YEDEK_SINIRI}`)]);
+  const tablolar = Object.fromEntries(TUM_TABLOLAR.map((t, i) => [t, sonuc[i]?.results ?? []])) as Record<Tablo, Record<string, unknown>[]>;
   // Denetim kaydı arşiv amaçlı dışa aktarılır; geri yüklemede UYGULANMAZ (kayıt değiştirilemez olmalı).
-  const denetim = sonuc[YEDEK_TABLOLARI.length]?.results ?? [];
+  const denetim = sonuc[TUM_TABLOLAR.length]?.results ?? [];
   return { tur: "adn-yazilim-icerik-yedegi", surum: YEDEK_SURUMU, olusturma: simdi(), tablolar, denetim, not: "R2'deki medya ve demo dosyaları bu yedeğe dahil değildir (npm run yedek: scripts/yedek-al.mjs). 'denetim' yalnız arşivdir, geri yüklenmez." };
 }
 
@@ -27,6 +36,7 @@ const indirmeYaniti = (veri: unknown) => new Response(JSON.stringify(veri), {
 });
 
 export async function yedekIndir(c: YonetimIstegi) {
+  await musteriVerisiKapisi(c);
   const y = await yedekOlustur(c.ortam);
   await denetimYaz(c.ortam, c.istek, c.k, "yedek.indir", "yedek", undefined, Object.fromEntries(Object.entries(y.tablolar).map(([k, v]) => [k, v.length])));
   return indirmeYaniti(y);
@@ -43,6 +53,7 @@ export async function yedekBetikUcu(c: AcikIstek) {
 const PARCA = 700 * 1024; // D1: bağlı parametre/satır en çok 2 MB; güvenli pay
 
 export async function yedekGeriYukle(c: YonetimIstegi) {
+  await musteriVerisiKapisi(c);
   const tur = c.istek.headers.get("content-type") || "";
   if (!tur.startsWith("application/json")) throw new IstekHatasi(415, "tur", "JSON bekleniyor.");
   const ham = await c.istek.text();
@@ -57,8 +68,11 @@ export async function yedekGeriYukle(c: YonetimIstegi) {
   // Sütunlar şemadan okunur; yedekteki bilinmeyen alanlar yok sayılır (SQL'e yalnız şemadaki sütun adları girer).
   const ifadeler = [];
   const sayilar: Record<string, number> = {};
-  for (const t of [...YEDEK_TABLOLARI].reverse()) ifadeler.push(c.ortam.DB.prepare(`DELETE FROM ${t}`));
-  for (const t of YEDEK_TABLOLARI) {
+  const lisansVar = LISANS_TABLOLARI.some((t) => y.tablolar![t] !== undefined);
+  if (LISANS_TABLOLARI.some((t) => (y.tablolar![t] as unknown[] | undefined)?.length)) ikiAdimIste(c);
+  const yuklenecek: readonly Tablo[] = lisansVar ? TUM_TABLOLAR : YEDEK_TABLOLARI;
+  for (const t of [...yuklenecek].reverse()) ifadeler.push(c.ortam.DB.prepare(`DELETE FROM ${t}`));
+  for (const t of yuklenecek) {
     const satirlar = y.tablolar[t];
     if (!Array.isArray(satirlar)) throw new IstekHatasi(422, "yedek", `Yedekte “${t}” tablosu yok.`);
     sayilar[t] = satirlar.length;
@@ -92,6 +106,7 @@ export async function yedekListe(c: YonetimIstegi) {
 }
 
 export async function r2YedekIndir(c: YonetimIstegi) {
+  await musteriVerisiKapisi(c);
   const anahtar = c.url.searchParams.get("anahtar") || "";
   if (!/^_yedek\/[A-Za-z0-9._-]+\.json$/.test(anahtar)) throw new IstekHatasi(400, "anahtar", "Geçersiz yedek.");
   const n = await c.ortam.MEDYA.get(anahtar);

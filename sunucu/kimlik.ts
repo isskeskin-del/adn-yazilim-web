@@ -54,7 +54,7 @@ export function parolaKuraliDenetle(parola: unknown, kullaniciAdi = ""): string 
 
 // ---------- Yetki ----------
 const ROL_IZINLERI: Record<Rol, Izin[]> = {
-  yonetici: ["ozet", "icerik", "medya", "basvuru", "demo", "ayar", "kullanici", "yedek", "denetim", "yayin"],
+  yonetici: ["ozet", "icerik", "medya", "basvuru", "demo", "ayar", "kullanici", "yedek", "denetim", "yayin", "lisans"],
   editor: ["ozet", "icerik", "medya", "yayin"],
 };
 export const izinVarMi = (rol: Rol, izin: Izin) => ROL_IZINLERI[rol]?.includes(izin) ?? false;
@@ -90,8 +90,8 @@ export async function oturumGetir(ortam: Ortam, istek: Request): Promise<OturumK
   if (!belirtec || belirtec.length > 100) return null;
   const ozet = await sha256Hex(belirtec);
   const s = await ortam.DB.prepare(
-    `SELECT o.ozet, o.son_etkinlik, o.bitis, k.id, k.kullanici_adi, k.ad, k.eposta, k.rol, k.etkin
-       FROM oturumlar o JOIN kullanicilar k ON k.id = o.kullanici_id WHERE o.ozet = ?`).bind(ozet).first<Record<string, string | number>>();
+    `SELECT o.ozet, o.son_etkinlik, o.bitis, k.id, k.kullanici_adi, k.ad, k.eposta, k.rol, k.etkin, i.etkin AS iki_adim
+       FROM oturumlar o JOIN kullanicilar k ON k.id = o.kullanici_id LEFT JOIN iki_adim i ON i.kullanici_id = k.id WHERE o.ozet = ?`).bind(ozet).first<Record<string, string | number>>();
   if (!s) return null;
   const t = Date.now();
   if (!s.etkin || Date.parse(String(s.bitis)) < t || Date.parse(String(s.son_etkinlik)) + bostaMs(ortam) < t) {
@@ -100,7 +100,7 @@ export async function oturumGetir(ortam: Ortam, istek: Request): Promise<OturumK
   }
   // Yazma sayısını azaltmak için son etkinlik en çok dakikada bir güncellenir (D1 ücretsiz yazma kotası).
   if (Date.parse(String(s.son_etkinlik)) + 60_000 < t) await ortam.DB.prepare("UPDATE oturumlar SET son_etkinlik = ? WHERE ozet = ?").bind(new Date(t).toISOString(), ozet).run();
-  return { id: String(s.id), kullaniciAdi: String(s.kullanici_adi), ad: String(s.ad), eposta: (s.eposta as string) || null, rol: s.rol as Rol, oturumOzet: ozet };
+  return { id: String(s.id), kullaniciAdi: String(s.kullanici_adi), ad: String(s.ad), eposta: (s.eposta as string) || null, rol: s.rol as Rol, oturumOzet: ozet, ikiAdim: Boolean(s.iki_adim) };
 }
 
 export async function oturumKapat(ortam: Ortam, ozet: string) { await ortam.DB.prepare("DELETE FROM oturumlar WHERE ozet = ?").bind(ozet).run(); }

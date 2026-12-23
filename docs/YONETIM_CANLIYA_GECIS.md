@@ -36,6 +36,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | `ICERIK_KAYNAK_URL` | Derleme değişkeni | Evet | `https://adnyazilim.com` — derleme içeriği buradan çeker. **Çekme başarısız olursa derleme durur** (eski site yayında kalır, yarım site çıkmaz). |
 | `YAYIN_TETIK_URL` | Secret | Evet | Pages → Settings → Builds → Deploy hooks → yeni kanca adresi. Panel bunu en sık 3 dakikada bir, günde en çok 15 kez çağırır. |
 | `IP_TUZU` | Secret | Evet | Başvuru/denetim kayıtlarında IP yerine tuzlu özet saklanır. |
+| `IKI_ADIM_ANAHTARI` | Secret | Lisanslar için | ≥32 karakter. Yöneticilerin iki adımlı doğrulama anahtarları veritabanında bununla şifrelenir. **Sonradan değiştirilirse kurulu doğrulamalar açılamaz.** |
+| `LISANS_GENEL_ANAHTAR` | `wrangler.toml` (açık) | Lisanslar için | Lisans Stüdyosu'nun **AÇIK** anahtarı (`genel_anahtar.pem` içeriği). Özel anahtar siteye asla girilmez. Yoksa yalnız lisans kaydı çalışmaz (503). |
 | `YEDEK_ANAHTARI` | Secret | İsteğe bağlı | `npm run yedek` betiği için salt okunur yedek ucu. |
 | `IZINLI_KOKENLER` | Değişken | Evet | `https://adnyazilim.com,https://www.adnyazilim.com` |
 | `SITE_URL` | Değişken | Evet | `https://adnyazilim.com` (`wrangler.toml`'da var) |
@@ -85,6 +87,22 @@ Demo sürümleri derleme beklemez: yayınlanınca `/api/demo/guncel` ve indirme 
 | Hatalı demo sürümü | Panel → ADN ERP demo → önceki sürüm → "Geri al ve güncel yap" |
 | Panel tamamen erişilemez | Site statik olduğu için etkilenmez. `functions/admin/_middleware.ts` kapısı açık kalmaz: oturum doğrulanamazsa giriş sayfasına yönlendirir. |
 | Panel geçici kapatılmalı | `KURULUM_ANAHTARI` zaten silinmişse, Pages → Functions → `DB` bağlamasını kaldırın: tüm yönetim uçları çalışmaz, statik site yayında kalır. |
+
+## 7a. Lisanslar bölümünü canlıya alma (sıra önemli)
+
+1. `npx wrangler d1 migrations apply DB --remote` → `0004_lisanslama.sql`. **Kod gönderilmeden ÖNCE uygulanır**: oturum denetimi `iki_adim` tablosunu okur, tablo yoksa kimse panele giremez.
+2. Cloudflare'de `IKI_ADIM_ANAHTARI` girilir; `LISANS_GENEL_ANAHTAR` `wrangler.toml` içindedir (gizli değildir).
+3. Kod gönderilir (main'e push → derleme).
+4. Panel → **Hesabım** → iki adımlı doğrulama kurulur; 8 kurtarma kodu güvenli yere yazılır.
+5. **Lisanslar** ekranının altındaki parmak izi, Lisans Stüdyosu'ndakiyle karşılaştırılır.
+
+Telefon ve kurtarma kodları kaybolursa: iki adımlı doğrulaması açık başka bir yönetici Kullanıcılar ekranından sıfırlar. Başka yönetici yoksa son çare, Cloudflare hesabı sahibinin doğrulamayı veritabanından silmesidir (parola yine gerekir):
+
+```bash
+npx wrangler d1 execute DB --remote --command "DELETE FROM iki_adim WHERE kullanici_id = (SELECT id FROM kullanicilar WHERE kullanici_adi = 'KULLANICI-ADI')"
+```
+
+Paneldeki "İptal et" yalnız kayıttır; müşterinin bilgisayarındaki programı durdurmaz.
 
 ## 8. Yayın öncesi denetim listesi
 

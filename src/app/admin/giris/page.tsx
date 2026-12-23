@@ -9,17 +9,20 @@ const guvenliDonus = (d: string | null) => (d && /^\/admin\/[A-Za-z0-9/_\-?=&.%]
 export default function Giris() {
   const [ad, setAd] = useState(""), [parola, setParola] = useState("");
   const [hata, setHata] = useState<string | null>(null), [mesgul, setMesgul] = useState(false);
+  const [kodAdimi, setKodAdimi] = useState(false), [kod, setKod] = useState("");
   const [kurulum, setKurulum] = useState(false), [unuttum, setUnuttum] = useState(false), [eposta, setEposta] = useState(""), [bilgi, setBilgi] = useState<string | null>(null);
   useEffect(() => { al<{ gerekli: boolean }>("kurulum").then((r) => setKurulum(r.gerekli), () => undefined); }, []);
 
   const gir = async (e: React.FormEvent) => {
     e.preventDefault(); setHata(null); setMesgul(true);
     try {
-      await gonder("giris", { kullaniciAdi: ad, parola });
+      const r = await gonder<{ ikiAdim?: boolean }>("giris", { kullaniciAdi: ad, parola, kod: kodAdimi ? kod : undefined });
+      if (r.ikiAdim) { setKodAdimi(true); setMesgul(false); return; }
       location.href = guvenliDonus(new URLSearchParams(location.search).get("donus"));
     } catch (er) {
       setHata(er instanceof ApiHatasi ? er.message : "Giriş yapılamadı.");
-      setParola(""); setMesgul(false);
+      if (!(er instanceof ApiHatasi && er.kod === "kod")) { setParola(""); setKodAdimi(false); }
+      setKod(""); setMesgul(false);
     }
   };
   const sifirlamaIste = async (e: React.FormEvent) => {
@@ -42,6 +45,19 @@ export default function Giris() {
       )}
       <p className="ust-bosluk-5"><button type="button" className="yp-baglanti-dugme" onClick={() => { setUnuttum(false); setBilgi(null); setHata(null); }}>← Girişe dön</button></p>
       <p className="yp-soluk yp-kucuk">E-posta gönderimi yapılandırılmamışsa sistem yöneticinizden yeni bir sıfırlama bağlantısı isteyin.</p>
+    </>
+  );
+
+  if (kodAdimi) return (
+    <>
+      <h1>Doğrulama kodu</h1>
+      <p className="yp-soluk">Telefonunuzdaki doğrulama uygulamasında görünen 6 haneli kodu yazın.</p>
+      <form onSubmit={gir}>
+        {hata ? <HataKutusu metin={hata} /> : null}
+        <Alan etiket="Kod" deger={kod} degistir={setKod} zorunlu otomatik="one-time-code" azami={16} ipucu="Telefonunuz yanınızda değilse kurtarma kodlarınızdan birini yazın." />
+        <button className="yp-dugme yp-dugme--birincil" disabled={mesgul}>{mesgul ? "Giriş yapılıyor…" : "Doğrula ve gir"}</button>
+      </form>
+      <p className="ust-bosluk-5"><button type="button" className="yp-baglanti-dugme" onClick={() => { setKodAdimi(false); setKod(""); setParola(""); setHata(null); }}>← Girişe dön</button></p>
     </>
   );
 

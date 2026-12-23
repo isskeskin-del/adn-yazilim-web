@@ -2,7 +2,7 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { TALEP_TURU_AD } from "@/lib/talep";
 import { al, gonder, tarihSaat } from "@/yonetim/api";
-import { IzinGerekli } from "@/yonetim/Kabuk";
+import { IzinGerekli, izinli, useBen } from "@/yonetim/Kabuk";
 import { Alan, BilgiKutusu, Dugme, HataKutusu, Kart, Rozet, SayfaBasligi, Secim, Yukleniyor, hataMetni, useBildir, useOnayla, useSorgu } from "@/yonetim/ui";
 import { BASVURU_DURUMLARI as DURUMLAR } from "@/yonetim/sabitler";
 
@@ -67,7 +67,7 @@ export default function Detay() { return <IzinGerekli izin="basvuru"><Icerik /><
 
 function Icerik() {
   const [b, setB] = useState<Basvuru | null>(null), [notlar, setNotlar] = useState<Not[]>([]), [hata, setHata] = useState<string | null>(null);
-  const [not, setNot] = useState("");
+  const [not, setNot] = useState(""), ben = useBen();
   const bildir = useBildir(), onayla = useOnayla();
   const id = useSorgu("id");
   const yukle = useCallback(() => {
@@ -82,7 +82,7 @@ function Icerik() {
   const notEkle = async () => { try { await gonder(`basvurular/${b.id}/not`, { metin: not }); setNot(""); yukle(); } catch (e) { bildir("hata", hataMetni(e)); } };
   const bildirimYeniden = async () => { try { const r = await gonder<{ durum: string }>(`basvurular/${b.id}/bildirim`); bildir(r.durum === "gonderildi" ? "basari" : "hata", r.durum === "gonderildi" ? "Bildirim gönderildi." : r.durum === "yapilandirilmamis" ? "E-posta bildirimi yapılandırılmamış." : "Bildirim yine gönderilemedi."); yukle(); } catch (e) { bildir("hata", hataMetni(e)); } };
   const anonim = async () => {
-    if (!(await onayla({ baslik: "Kişisel verileri sil", metin: <p>Bu başvurudaki ad, e-posta, telefon, şirket, konu, mesaj, ek alanlar ve iç notlar kalıcı olarak silinir (ilgili kişinin silme talebi için). Kategori ve tarih kalır. Geri alınamaz.</p>, tehlike: true, onayMetni: "Kalıcı olarak sil", yazilacak: "SİL" }))) return;
+    if (!(await onayla({ baslik: "Kişisel verileri sil", metin: <p>Bu başvurudaki ad, e-posta, telefon, şirket, konu, mesaj, ek alanlar ve iç notlar kalıcı olarak silinir (ilgili kişinin silme talebi için). Müşteriye çevrildiyse Lisanslar bölümündeki müşteri kaydı ayrıca düzenlenmelidir. Kategori ve tarih kalır. Geri alınamaz.</p>, tehlike: true, onayMetni: "Kalıcı olarak sil", yazilacak: "SİL" }))) return;
     try { await gonder(`basvurular/${b.id}/anonimlestir`); bildir("basari", "Kişisel veriler silindi."); yukle(); } catch (e) { bildir("hata", hataMetni(e)); }
   };
   const ekler = Object.entries(b.ek ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== "");
@@ -118,6 +118,7 @@ function Icerik() {
             <dl className="yp-tanim ust-bosluk-4"><dt>Son değişiklik</dt><dd>{tarihSaat(b.guncelleme)}</dd><dt>Bildirim</dt><dd><Rozet durum={b.bildirim_durumu} /></dd></dl>
             {b.bildirim_durumu !== "gonderildi" && !b.anonimlestirme ? <div className="ust-bosluk-4"><Dugme kucuk onClick={bildirimYeniden}>Bildirimi yeniden gönder</Dugme></div> : null}
           </Kart>
+          {!b.anonimlestirme && izinli(ben, "lisans") ? <Kart baslik="Müşteri"><p className="yp-soluk yp-kucuk">Satışa dönüştüyse müşteri kaydı açın; bilgiler başvurudan alınır.</p><a className="yp-dugme yp-dugme--ikincil" href={`/admin/lisanslar/musteri/?basvuru=${encodeURIComponent(b.id)}`}>Müşteriye çevir</a></Kart> : null}
           {b.kategori === "demo" ? <DemoBaglantilari basvuruId={b.id} kapali={Boolean(b.anonimlestirme)} /> : null}
           {!b.anonimlestirme ? <Kart baslik="Kişisel veri"><p className="yp-soluk yp-kucuk">İlgili kişi verilerinin silinmesini isterse kullanın.</p><Dugme tur="tehlike" onClick={anonim}>Kişisel verileri sil</Dugme></Kart> : null}
         </aside>

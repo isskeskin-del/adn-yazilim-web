@@ -42,11 +42,13 @@ export interface Ortam {
   SITE_URL?: string;
   OTURUM_BOSTA_DK?: string;
   OTURUM_AZAMI_SAAT?: string;
+  LISANS_GENEL_ANAHTAR?: string;  // Lisans Stüdyosu'nun AÇIK anahtarı (PEM); yalnız imza doğrular
   // ---- gizli (secret) ----
   KURULUM_ANAHTARI?: string;      // ilk yönetici hesabı yalnız bu anahtarla açılır
   YAYIN_OKUMA_ANAHTARI?: string;  // derleme sırasında içerik paketini okumak için
   YEDEK_ANAHTARI?: string;        // otomatik yedek betiği için salt okunur erişim
   YAYIN_TETIK_URL?: string;       // Pages "deploy hook" adresi
+  IKI_ADIM_ANAHTARI?: string;     // iki adımlı doğrulama gizli anahtarlarını şifreler (en az 32 karakter); değişirse herkes yeniden kurar
   IP_TUZU?: string;               // IP özetleri için tuz
   IZINLI_KOKENLER?: string;
   TURNSTILE_SECRET?: string;
@@ -61,6 +63,6 @@ export interface Ortam {
 export interface Baglam { waitUntil(p: Promise<unknown>): void }
 
 export type Rol = "yonetici" | "editor";
-export type Izin = "ozet" | "icerik" | "medya" | "basvuru" | "demo" | "ayar" | "kullanici" | "yedek" | "denetim" | "yayin";
+export type Izin = "ozet" | "icerik" | "medya" | "basvuru" | "demo" | "ayar" | "kullanici" | "yedek" | "denetim" | "yayin" | "lisans";
 
-export interface OturumKullanicisi { id: string; kullaniciAdi: string; ad: string; eposta: string | null; rol: Rol; oturumOzet: string }
+export interface OturumKullanicisi { id: string; kullaniciAdi: string; ad: string; eposta: string | null; rol: Rol; oturumOzet: string; ikiAdim: boolean }

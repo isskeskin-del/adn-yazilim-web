@@ -7,10 +7,11 @@ import {
   basarisizGirisYaz, girisSiniriDenetle, kullaniciAdiDogrula, kullaniciOlustur, kullaniciSayisi, oturumAc, oturumCereziSil, oturumGetir,
   oturumKapat, parolaDogrula, parolaKuraliDenetle, parolaOzeti, rolIzinleri, sifirlamaBelirteciKullan, sifirlamaBelirteciOlustur, tumOturumlariKapat,
 } from "./kimlik.ts";
+import { ikiAdimEtkinMi, ikinciAdimDogrula } from "./iki-adim.ts";
 
 const EPOSTA = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i;
 const rolDenetle = (r: unknown): Rol => { if (r !== "yonetici" && r !== "editor") throw new IstekHatasi(422, "dogrulama", "Geçersiz rol.", { rol: "Geçersiz rol." }); return r; };
-const epostaDenetle = (v: unknown) => { const e = metin(v, 160, "eposta"); if (e && !EPOSTA.test(e)) throw new IstekHatasi(422, "dogrulama", "Geçerli bir e-posta girin.", { eposta: "Geçersiz e-posta." }); return e ? e.toLowerCase() : null; };
+export const epostaDenetle = (v: unknown) => { const e = metin(v, 160, "eposta"); if (e && !EPOSTA.test(e)) throw new IstekHatasi(422, "dogrulama", "Geçerli bir e-posta girin.", { eposta: "Geçersiz e-posta." }); return e ? e.toLowerCase() : null; };
 
 /** Kurulum yalnız hiç kullanıcı yokken ve sunucuda tanımlı KURULUM_ANAHTARI ile yapılabilir. */
 export async function kurulumDurumu(c: AcikIstek) {
@@ -47,6 +48,14 @@ export async function giris(c: AcikIstek) {
     if (k) await denetimYaz(c.ortam, c.istek, { id: k.id, kullaniciAdi: k.kullanici_adi }, "giris.basarisiz", "kullanici", k.id);
     throw new IstekHatasi(401, "giris", "Kullanıcı adı ya da parola hatalı.");
   }
+  if (await ikiAdimEtkinMi(c.ortam, k.id)) {
+    if (!g.kod) return json({ tamam: false, ikiAdim: true });   // parola doğru, oturum AÇILMADI: ekran kodu ister
+    if (!(await ikinciAdimDogrula(c.ortam, k.id, g.kod))) {
+      await basarisizGirisYaz(c.ortam, ip, adAnahtar);
+      await denetimYaz(c.ortam, c.istek, { id: k.id, kullaniciAdi: k.kullanici_adi }, "giris.kod-hatali", "kullanici", k.id);
+      throw new IstekHatasi(401, "kod", "Doğrulama kodu hatalı ya da süresi geçmiş.");
+    }
+  }
   const cerez = await oturumAc(c.ortam, c.istek, k.id);
   await c.ortam.DB.prepare("UPDATE kullanicilar SET son_giris = ? WHERE id = ?").bind(simdi(), k.id).run();
   await denetimYaz(c.ortam, c.istek, { id: k.id, kullaniciAdi: k.kullanici_adi }, "giris", "kullanici", k.id);
@@ -60,7 +69,7 @@ export async function cikis(c: AcikIstek) {
 }
 
 export async function ben(c: YonetimIstegi) {
-  return json({ kullanici: { id: c.k.id, kullaniciAdi: c.k.kullaniciAdi, ad: c.k.ad, eposta: c.k.eposta, rol: c.k.rol, izinler: rolIzinleri(c.k.rol) } });
+  return json({ kullanici: { id: c.k.id, kullaniciAdi: c.k.kullaniciAdi, ad: c.k.ad, eposta: c.k.eposta, rol: c.k.rol, ikiAdim: c.k.ikiAdim, izinler: rolIzinleri(c.k.rol) } });
 }
 
 /** Sıfırlama isteği: kullanıcının varlığı ele verilmez; e-posta yapılandırılmamışsa bağlantı yalnız yönetici tarafından üretilebilir. */
@@ -132,6 +141,7 @@ export async function digerOturumlariKapat(c: YonetimIstegi) {
 // ---------- Yönetici: kullanıcılar ----------
 export async function kullaniciListe(c: YonetimIstegi) {
   const r = await c.ortam.DB.prepare(`SELECT id, kullanici_adi, ad, eposta, rol, etkin, son_giris, olusturma, parola_ozeti IS NOT NULL AS parola_var,
+      EXISTS (SELECT 1 FROM iki_adim i WHERE i.kullanici_id = k.id AND i.etkin IS NOT NULL) AS iki_adim,
       (SELECT COUNT(*) FROM oturumlar o WHERE o.kullanici_id = k.id) AS oturum_sayisi FROM kullanicilar k ORDER BY kullanici_adi`).all();
   return json({ kullanicilar: r.results });
 }

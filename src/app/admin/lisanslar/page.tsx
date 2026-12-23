@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import { tarih } from "@/yonetim/api";
 import { DosyaYukle, LisansKapisi, LisansTablosu, TalepTablosu, musteriYolu, type LisansSatiri, type TalepSatiri } from "@/yonetim/lisans";
+import { StudyoBaglantisi } from "@/yonetim/studyo";
 import { BilgiKutusu, Bos, HataKutusu, Rozet, SayfaBasligi, Sekmeler, Yukleniyor, useVeri } from "@/yonetim/ui";
 
 type Ozet = { ozet: { musteri: number; bekleyen: number; aktif: number; hak_yaklasan: number; hak_bitti: number; sure_yaklasan: number }; yaklasanGun: number; anahtarParmakIzi: string | null };
 type MusteriSatiri = { id: string; unvan: string; yetkili: string | null; eposta: string | null; telefon: string | null; sehir: string | null; durum: string; olusturma: string; lisans_sayisi: number; bekleyen_talep: number };
-type Sekme = "lisanslar" | "talepler" | "musteriler";
+type Sekme = "lisanslar" | "talepler" | "musteriler" | "studyo";
 const MUSTERI_DURUM: Record<string, [string, string]> = { aday: ["Aday", "yeni"], aktif: ["Aktif", "yayinda"], pasif: ["Pasif", "arsiv"] };
 
 export default function Lisanslar() { return <LisansKapisi><Icerik /></LisansKapisi>; }
@@ -30,8 +31,8 @@ function Icerik() {
       <div className="yp-izgara yp-izgara--sayac">{sayilar.map(([ad, n, f]) => (
         <button key={ad} type="button" className="yp-sayac-kart" onClick={f}><span className="yp-sayac-kart__ust">{ad}</span><strong>{n ?? "—"}</strong></button>
       ))}</div>
-      <Sekmeler<Sekme> secili={sekme} degistir={(x) => git(x)} sekmeler={[{ id: "lisanslar", ad: "Lisanslar" }, { id: "talepler", ad: `Talepler${s?.bekleyen ? ` (${s.bekleyen})` : ""}` }, { id: "musteriler", ad: "Müşteriler" }]} />
-      {sekme === "lisanslar" ? <LisansListesi key={sayac} suzgec={suzgec} setSuzgec={setSuzgec} yenile={tazele} /> : sekme === "talepler" ? <TalepListesi key={sayac} yenile={tazele} /> : <MusteriListesi key={sayac} />}
+      <Sekmeler<Sekme> secili={sekme} degistir={(x) => git(x)} sekmeler={[{ id: "lisanslar", ad: "Lisanslar" }, { id: "talepler", ad: `Talepler${s?.bekleyen ? ` (${s.bekleyen})` : ""}` }, { id: "musteriler", ad: "Müşteriler" }, { id: "studyo", ad: "Stüdyo bağlantısı" }]} />
+      {sekme === "lisanslar" ? <LisansListesi key={sayac} suzgec={suzgec} setSuzgec={setSuzgec} yenile={tazele} /> : sekme === "talepler" ? <TalepListesi key={sayac} yenile={tazele} /> : sekme === "studyo" ? <StudyoBaglantisi /> : <MusteriListesi key={sayac} />}
       {o?.anahtarParmakIzi ? <p className="yp-soluk yp-kucuk ust-bosluk-6">Doğrulama anahtarının parmak izi: <code>{o.anahtarParmakIzi}</code> (Lisans Stüdyosu&apos;ndakiyle aynı olmalı)</p> : null}
     </>
   );

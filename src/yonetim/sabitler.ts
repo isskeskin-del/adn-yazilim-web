@@ -24,7 +24,7 @@ const ISLEM_ADLARI: Record<string, string> = {
   "demo.dogrulandi": "Demo dosyası SHA-256 doğrulandı", "demo.dogrulama-basarisiz": "Demo doğrulaması başarısız", "demo.yayinla": "Demo sürümü yayınladı", "demo.guncel": "Güncel demo sürümünü değiştirdi", "demo.arsivle": "Demo sürümünü arşivledi", "demo.geri-al": "Demo sürümünü geri aldı", "demo.sil": "Demo sürümünü sildi",
   "giris.kod-hatali": "Hatalı doğrulama kodu girdi", "iki-adim.ac": "İki adımlı doğrulamayı açtı", "iki-adim.kapat": "İki adımlı doğrulamayı kapattı", "iki-adim.sifirla": "Kullanıcının iki adımlı doğrulamasını sıfırladı",
   "musteri.ekle": "Müşteri ekledi", "musteri.goruntule": "Müşteriyi görüntüledi", "musteri.guncelle": "Müşteri bilgilerini güncelledi", "musteri.sil": "Müşteriyi sildi",
-  "lisans-talep.ekle": "Lisans talebi ekledi", "lisans-talep.indir": "İmza dosyasını indirdi", "lisans-talep.iptal": "Lisans talebini iptal etti", "lisans.kaydet": "İmzalı lisans kaydetti", "lisans.indir": "Lisans dosyasını indirdi", "lisans.iptal": "Lisansı iptal etti",
+  "lisans-talep.ekle": "Lisans talebi ekledi", "lisans-talep.indir": "İmza dosyasını indirdi", "lisans-talep.iptal": "Lisans talebini iptal etti", "lisans.kaydet": "İmzalı lisans kaydetti", "lisans.indir": "Lisans dosyasını indirdi", "lisans.iptal": "Lisansı iptal etti", "studyo.baglanti-ac": "Stüdyo bağlantısı oluşturdu", "studyo.baglanti-kaldir": "Stüdyo bağlantısını kaldırdı",
   "yedek.indir": "Yedek indirdi", "yedek.betik": "Otomatik yedek alındı", "yedek.geri-yukle": "Yedekten geri yükledi",
 };
 export const islemAdi = (kod: string) => ISLEM_ADLARI[kod] ?? kod;

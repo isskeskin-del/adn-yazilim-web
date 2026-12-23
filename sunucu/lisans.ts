@@ -197,12 +197,21 @@ const dosyaYaniti = (metni: string, ad: string) => new Response(metni, {
   headers: { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="${ad}.json"`, "cache-control": "no-store", "x-content-type-options": "nosniff" },
 });
 
+const talepDosyasi = (t: Talep) => talepMetni({ talepId: t.id, lisansId: t.lisans_id, firmaId: t.firma_id, unvan: t.unvan, tur: t.tur, paketKodu: t.paket_kodu, moduller: JSON.parse(t.moduller),
+  maxKullanici: t.max_kullanici, baslangic: t.baslangic, bitis: t.bitis, guncellemeBitis: t.guncelleme_bitis });
+
+/** Lisans Stüdyosu için: imza bekleyen talepler, imzaya verilecek dosya metniyle. Müşterinin iletişim bilgisi ve notları GÖNDERİLMEZ. */
+export async function bekleyenTalepDosyalari(c: YonetimIstegi) {
+  const r = await c.ortam.DB.prepare("SELECT t.*, m.unvan AS musteri_unvan FROM lisans_talepleri t JOIN musteriler m ON m.id = t.musteri_id WHERE t.durum = 'bekliyor' ORDER BY t.olusturma LIMIT 200")
+    .all<Talep & { musteri_unvan: string; kaynak: string; aciklama: string | null; olusturma: string }>();
+  return r.results.map((t) => ({ lisansId: t.lisans_id, musteri: t.musteri_unvan, tur: t.tur, kaynak: t.kaynak, aciklama: t.aciklama, olusturma: t.olusturma, dosya: talepDosyasi(t) }));
+}
+
 export async function talepDosyaIndir(c: YonetimIstegi) {
   const t = await talepGetir(c);
   if (t.durum !== "bekliyor") throw new IstekHatasi(409, "kapali", "Yalnız bekleyen talep imzaya gönderilir.");
   await denetimYaz(c.ortam, c.istek, c.k, "lisans-talep.indir", "lisans-talep", t.id);
-  return dosyaYaniti(talepMetni({ talepId: t.id, lisansId: t.lisans_id, firmaId: t.firma_id, unvan: t.unvan, tur: t.tur, paketKodu: t.paket_kodu, moduller: JSON.parse(t.moduller),
-    maxKullanici: t.max_kullanici, baslangic: t.baslangic, bitis: t.bitis, guncellemeBitis: t.guncelleme_bitis }), `lisans-talebi-${t.id}`);
+  return dosyaYaniti(talepDosyasi(t), `lisans-talebi-${t.id}`);
 }
 
 export async function talepIptal(c: YonetimIstegi) {
@@ -228,18 +237,24 @@ export async function lisansListe(c: YonetimIstegi) {
   return json({ lisanslar: cozumle(r.results) });
 }
 
-export async function lisansYukle(c: YonetimIstegi) {
+export const lisansYukle = (c: YonetimIstegi) => lisansKaydet(c, false);
+
+/** `studyo`: istek Stüdyo bağlantısından geldi; yalnız bekleyen bir talebin lisansı yazılabilir ve yanıtı kaybolan aynı gönderim yinelenebilir. */
+export async function lisansKaydet(c: YonetimIstegi, studyo: boolean) {
   const g = await govdeJson(c.istek, 128 * 1024), db = c.ortam.DB, z = simdi();
   const l = await belgeDogrula(g.dosya, c.ortam.LISANS_GENEL_ANAHTAR);
-  if (await db.prepare("SELECT 1 FROM lisanslar WHERE id = ?").bind(l.lisansId).first()) throw new IstekHatasi(409, "kayitli", "Bu lisans zaten kayıtlı.");
+  const kayitli = await db.prepare("SELECT belge, musteri_id FROM lisanslar WHERE id = ?").bind(l.lisansId).first<{ belge: string; musteri_id: string }>();
+  if (kayitli && studyo && kayitli.belge === l.metin) return json({ id: l.lisansId, talepTamamlandi: true, oncedenKayitli: true });
+  if (kayitli) throw new IstekHatasi(409, "kayitli", "Bu lisans zaten kayıtlı.");
   const t = await db.prepare("SELECT * FROM lisans_talepleri WHERE lisans_id = ?").bind(l.lisansId).first<Talep>();
+  if (!t && studyo) throw new IstekHatasi(409, "talep-yok", "Bu lisansın sitede bekleyen talebi yok; kaydedilmedi. Dosyayı panelden, müşterinin sayfasından yükleyin.");
   if (t) {
     if (t.durum !== "bekliyor") throw new IstekHatasi(409, "kapali", "Bu lisansın talebi iptal edilmiş; lisans kaydedilmedi.");
     const hakUyar = l.guncellemeBitis === t.guncelleme_bitis || (!t.guncelleme_bitis && l.bitis === SINIRSIZ_BITIS); // eski ERP'nin hakkı yazmadığı talepte Stüdyo ilk yılı kendisi ekler
     if (l.firmaId !== t.firma_id || l.paketKodu !== t.paket_kodu || JSON.stringify(l.moduller) !== t.moduller || l.maxKullanici !== t.max_kullanici || l.baslangic !== t.baslangic || l.bitis !== t.bitis || !hakUyar)
       throw new IstekHatasi(409, "uyusmaz", "İmzalı lisans, bekleyen taleple aynı değil (firma, paket, modül, kullanıcı ya da tarih farklı). Kaydedilmedi.");
   }
-  const m = await musteriCoz(c, l.firmaId, g.musteriId);
+  const m = await musteriCoz(c, l.firmaId, studyo ? undefined : g.musteriId);
   const mevcut = await db.prepare("SELECT id, imza_zamani FROM lisanslar WHERE firma_id = ? AND durum = 'aktif'").bind(l.firmaId).first<{ id: string; imza_zamani: string }>();
   if (mevcut && mevcut.imza_zamani > l.imzaZamani) throw new IstekHatasi(409, "eski", "Bu firmanın daha yeni imzalanmış bir lisansı kayıtlı; eski dosya kaydedilmedi.");
   try {

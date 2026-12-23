@@ -96,6 +96,8 @@ Demo sürümleri derleme beklemez: yayınlanınca `/api/demo/guncel` ve indirme 
 4. Panel → **Hesabım** → iki adımlı doğrulama kurulur; 8 kurtarma kodu güvenli yere yazılır.
 5. **Lisanslar** ekranının altındaki parmak izi, Lisans Stüdyosu'ndakiyle karşılaştırılır.
 
+**Lisans Stüdyosu bağlantısı (L3):** `0005_studyo_baglantisi.sql` da kod gönderilmeden ÖNCE uygulanır. Sonra panel → Lisanslar → **Stüdyo bağlantısı** → anahtar oluşturulur, Stüdyo 2.2.0+ → **8 · Site Talepleri** → "Bağlantı anahtarını gir". Anahtar 365 gün geçerlidir; yalnız bekleyen talebi okur ve onun imzalı lisansını yazar. Bilgisayar kaybolursa aynı ekrandan **Kaldır**.
+
 Telefon ve kurtarma kodları kaybolursa: iki adımlı doğrulaması açık başka bir yönetici Kullanıcılar ekranından sıfırlar. Başka yönetici yoksa son çare, Cloudflare hesabı sahibinin doğrulamayı veritabanından silmesidir (parola yine gerekir):
 
 ```bash

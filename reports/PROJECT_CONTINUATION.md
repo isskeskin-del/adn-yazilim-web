@@ -33,6 +33,8 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 
 - **Lisanslar (L2, 2026-12-23) — CANLIDA (966f84f, D1 0004 uygulandı; IKI_ADIM_ANAHTARI girildi, bir daha değiştirilmez):** `sunucu/{iki-adim,lisans-belge,lisans}.ts`, `src/app/admin/lisanslar/`, `src/yonetim/{lisans.tsx,karekod.ts}`, D1 `0004`. Site lisans ÜRETMEZ, Stüdyo'nun imzaladığını açık anahtarla doğrulayıp kaydeder; bölüm yalnız iki adımlı doğrulaması açık yöneticiye açık. Canlıya alma sırası: docs/YONETIM_CANLIYA_GECIS.md §7a (0004 push'tan ÖNCE). `src/lib/lisans-katalogu.ts` elle değiştirilmez: ERP deposunda `tools/site_lisans_katalogu.py` üretir. Test örneği `tests/sunucu/erp-lisans-ornegi.json` gerçek ERP aracıyla, saklanmayan tek kullanımlık anahtarla üretildi.
 
+- **Stüdyo bağlantısı (L3, 2026-12-23) — CANLIDA, D1 0005 uygulandı:** `sunucu/studyo.ts`, `src/yonetim/studyo.tsx`, D1 `0005` (push'tan ÖNCE uygulanır), uçlar `/api/studyo/{talepler,lisans}`. Stüdyo tarafı ERP deposunda `tools/lisans_studyosu/site_baglanti.py` (2.2.0).
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

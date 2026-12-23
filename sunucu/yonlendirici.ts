@@ -15,6 +15,7 @@ import * as O from "./ozet.ts";
 import * as YD from "./yedek.ts";
 import * as IA from "./iki-adim.ts";
 import * as L from "./lisans.ts";
+import * as ST from "./studyo.ts";
 
 type Yontem = "GET" | "POST" | "PUT" | "DELETE";
 type Rota =
@@ -30,6 +31,8 @@ export const ROTALAR: Rota[] = [
   { y: G, yol: "/api/demo/baglanti/:belirtec", acik: DB.baglantiIndir }, // kişiye özel, süreli; herkese açık indirme yok
   { y: G, yol: "/api/yayin/paket", acik: Y.paketUcu },          // Bearer YAYIN_OKUMA_ANAHTARI
   { y: G, yol: "/api/yedek/betik", acik: YD.yedekBetikUcu },     // Bearer YEDEK_ANAHTARI
+  { y: G, yol: "/api/studyo/talepler", acik: ST.studyoTalepler }, // Bearer: panelden oluşturulan Stüdyo bağlantısı
+  { y: P, yol: "/api/studyo/lisans", acik: ST.studyoLisans },
   { y: G, yol: "/api/yonetim/kurulum", acik: K.kurulumDurumu },
   { y: P, yol: "/api/yonetim/kurulum", acik: K.kurulum },
   { y: P, yol: "/api/yonetim/giris", acik: K.giris },
@@ -117,6 +120,9 @@ export const ROTALAR: Rota[] = [
   { y: P, yol: "/api/yonetim/lisans/lisanslar", izin: "lisans", f: L.lisansYukle },
   { y: G, yol: "/api/yonetim/lisans/lisanslar/:id/dosya", izin: "lisans", f: L.lisansDosyaIndir },
   { y: P, yol: "/api/yonetim/lisans/lisanslar/:id/iptal", izin: "lisans", f: L.lisansIptal },
+  { y: G, yol: "/api/yonetim/lisans/studyo", izin: "lisans", f: ST.baglantiListe },
+  { y: P, yol: "/api/yonetim/lisans/studyo", izin: "lisans", f: ST.baglantiOlustur },
+  { y: S, yol: "/api/yonetim/lisans/studyo/:id", izin: "lisans", f: ST.baglantiKaldir },
 
   // ---- demo ----
   { y: G, yol: "/api/yonetim/demo", izin: "demo", f: D.demoListe },

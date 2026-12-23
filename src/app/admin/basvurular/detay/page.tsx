@@ -61,7 +61,7 @@ function DemoBaglantilari({ basvuruId, kapali }: { basvuruId: string; kapali: bo
     </Kart>
   );
 }
-const EK_AD: Record<string, string> = { hizmet: "Hizmet türü", zaman: "Zamanlama", mevcutSistem: "Mevcut sistem", sektor: "Sektör", kullanici: "Kullanıcı sayısı" };
+const EK_AD: Record<string, string> = { paket: "Paket", hizmet: "Hizmet türü", zaman: "Zamanlama", mevcutSistem: "Mevcut sistem", sektor: "Sektör", kullanici: "Kullanıcı sayısı" };
 
 export default function Detay() { return <IzinGerekli izin="basvuru"><Icerik /></IzinGerekli>; }
 

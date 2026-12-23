@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Ekran } from "@/components/Ekran";
+import { LansmanBandi } from "@/components/LansmanBandi";
+import { SektorGorseli } from "@/components/SektorGorseli";
 import { CtaBant } from "@/components/CtaBant";
 import { HIZMETLER } from "@/content/hizmetler";
 import { SEKTORLER } from "@/content/sektorler";
@@ -88,6 +90,8 @@ export default function AnaSayfa() {
         </div>
       </section>
 
+      <LansmanBandi />
+
       <section className="kurucu-bant kap" aria-labelledby="kurucu-baslik">
         <div className="iki-sutun">
           <div>
@@ -131,6 +135,7 @@ export default function AnaSayfa() {
             {SEKTORLER.map((s) => (
               <li key={s.slug}>
                 <Link href={`/sektorler/${s.slug}/`}>
+                  <SektorGorseli slug={s.slug} />
                   <span className="kartlar__ad">{s.ad}</span>
                   <span className="kartlar__aciklama">{s.ozet}</span>
                   <span className="kartlar__ok" aria-hidden="true">→</span>

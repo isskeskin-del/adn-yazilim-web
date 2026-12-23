@@ -27,6 +27,7 @@ export function AltBilgi() {
               <li><Link href="/urunler/adn-erp/">ADN ERP</Link></li>
               <li><Link href="/urunler/adn-erp/moduller/">Modüller</Link></li>
               <li><Link href="/urunler/adn-erp/sektorel-cozumler/">Sektörel çözümler</Link></li>
+              <li><Link href="/fiyat-teklifi/">Fiyat ve teklif</Link></li>
               <li><Link href="/adn-erp-demo/">Demo talebi</Link></li>
             </ul>
           </div>

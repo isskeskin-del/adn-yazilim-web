@@ -12,6 +12,7 @@ import { SEKTORLER, sektorBul } from "@/content/sektorler";
 import { HIZMETLER } from "@/content/hizmetler";
 import { GELISTIRILEN } from "@/content/erp";
 import { CTA } from "@/lib/site";
+import { SektorGorseli } from "@/components/SektorGorseli";
 import { OkumaListesi } from "@/components/OkumaListesi";
 import { sayfaMeta } from "@/lib/seo";
 
@@ -30,7 +31,7 @@ export default async function SektorSayfasi({ params }: { params: Promise<{ slug
   return (
     <>
       <Kirinti ogeler={[{ ad: "Sektörler", yol: "/sektorler/" }, { ad: s.ad, yol }]} />
-      <SayfaBasi yol={yol} etiket={`Sektör: ${s.ad}`} baslik={s.h1} giris={<p>{s.giris}</p>} />
+      <SayfaBasi yol={yol} etiket={`Sektör: ${s.ad}`} baslik={s.h1} giris={<p>{s.giris}</p>} yan={<SektorGorseli slug={s.slug} buyuk />} />
       <section className="kap bolum--siki" aria-labelledby="sorun-b">
         <h2 id="sorun-b" className="baslik-2 alt-bosluk-6">Sık karşılaştığımız sorunlar</h2>
         <div className="maddeler-iki">{s.sorunlar.map((x) => <div key={x.baslik}><h3>{x.baslik}</h3><p>{x.metin}</p></div>)}</div>

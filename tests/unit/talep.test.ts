@@ -92,3 +92,10 @@ test("hız sınırı pencere içinde limiti aşınca reddeder, pencere geçince 
   assert.equal(sinir("b", 20), true);
   assert.equal(sinir("a", 1500), true);
 });
+
+test("fiyat teklifinde paket, sektör ve kullanıcı sayısı zorunlu, mesaj isteğe bağlı", () => {
+  const s = talepDogrula(temel({ tur: "teklif", mesaj: "" }), SIMDI);
+  assert.ok(!s.gecerli && s.hatalar.paket && s.hatalar.sektor && s.hatalar.kullanici && !s.hatalar.mesaj && !s.hatalar.sirket);
+  const ok = talepDogrula(temel({ tur: "teklif", mesaj: "", paket: "Profesyonel", sektor: "Üretim", kullanici: "6–25" }), SIMDI);
+  assert.ok(ok.gecerli && ok.veri.paket === "Profesyonel");
+});

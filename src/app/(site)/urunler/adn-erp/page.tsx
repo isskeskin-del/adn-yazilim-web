@@ -5,6 +5,7 @@ import { Ekran } from "@/components/Ekran";
 import { Sss } from "@/components/Sss";
 import { CtaBant } from "@/components/CtaBant";
 import { JsonLd } from "@/components/JsonLd";
+import { LansmanBandi } from "@/components/LansmanBandi";
 import { Satirlar } from "@/components/Satirlar";
 import { ERP_OZELLIKLER, ERP_SSS, MODULLER, PAKET_ACIKLAMA, type Paket } from "@/content/erp";
 import { SEKTORLER } from "@/content/sektorler";
@@ -53,7 +54,7 @@ export default function AdnErp() {
       </section>
 
       <section className="bolum kap" aria-labelledby="paket-b">
-        <div className="bolum-bas"><div><p className="etiket">03 — Paketler</p><h2 id="paket-b" className="baslik-2">Üç paket, açılıp kapanan modüller.</h2></div><p>Fiyat; paket, kullanıcı sayısı ve kurulum/aktarım kapsamına göre teklifle belirlenir. Sitede liste fiyatı yayınlamıyoruz.</p></div>
+        <div className="bolum-bas"><div><p className="etiket">03 — Paketler</p><h2 id="paket-b" className="baslik-2">Üç paket, açılıp kapanan modüller.</h2></div><p>Fiyat; paket, kullanıcı sayısı ve kurulum/aktarım kapsamına göre teklifle belirlenir.</p></div>
         <div className="paketler">
           {PAKETLER.map((p) => (
             <div key={p}>
@@ -65,6 +66,8 @@ export default function AdnErp() {
         </div>
         <p className="ust-bosluk-5"><Link className="ok-baglanti" href="/urunler/adn-erp/moduller/">Modül modül karşılaştırma ve durumlar</Link></p>
       </section>
+
+      <LansmanBandi />
 
       <section className="bolum kemik" aria-labelledby="sektor-b">
         <div className="kap iki-sutun">

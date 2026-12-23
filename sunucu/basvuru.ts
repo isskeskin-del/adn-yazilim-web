@@ -9,6 +9,7 @@ import { baglantiEpostala, baglantiOlustur, epostaYapilandirildi } from "./demo-
 
 export const KVKK_METIN_SURUMU = "2026-12-22";
 export const BASVURU_DURUMLARI = ["yeni", "inceleniyor", "geri-donus-bekleniyor", "tamamlandi", "arsiv"] as const;
+const TEKLIF_KONUSU = "Fiyat teklifi";
 const FORM_SINIRI = 5, FORM_PENCERE_MS = 10 * 60_000;
 
 async function turnstileDogrula(gizli: string, belirtec: unknown, ip: string) {
@@ -80,11 +81,14 @@ export async function basvuruAl(c: AcikIstek) {
   }
 
   const v = sonuc.veri, id = yeniId(), z = new Date();
-  const ek = { hizmet: v.hizmet, zaman: v.zaman, mevcutSistem: v.mevcutSistem, sektor: v.sektor, kullanici: v.kullanici };
+  const ek = { hizmet: v.hizmet, zaman: v.zaman, mevcutSistem: v.mevcutSistem, sektor: v.sektor, kullanici: v.kullanici, paket: v.paket };
+  // Fiyat teklifi tabloda "genel" kategorisiyle, sabit konu önekiyle tutulur (kategori CHECK kısıtı için şema geçişi gerekmesin).
+  const kategori = v.tur === "teklif" ? "genel" : v.tur;
+  const konu = v.tur === "teklif" ? `${TEKLIF_KONUSU}: ${v.paket}` : v.konu ?? null;
   // 1) Kayıt (asıl teslim). Başarısız olursa kullanıcıya hata döner; sessiz kayıp yok.
   await ortam.DB.prepare(`INSERT INTO basvurular (id, kategori, durum, ad, sirket, eposta, telefon, konu, mesaj, ek, kvkk_onay, kvkk_metin_surumu, pazarlama_izni, kaynak_sayfa, ip_ozet, olusturma, guncelleme)
       VALUES (?, ?, 'yeni', ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, v.tur, v.ad, v.sirket ?? null, v.eposta, v.telefon ?? null, v.konu ?? null, v.mesaj || null, JSON.stringify(ek), KVKK_METIN_SURUMU, v.pazarlama ? 1 : 0, v.kaynakSayfa ?? null, ip, z.toISOString(), z.toISOString()).run();
+    .bind(id, kategori, v.ad, v.sirket ?? null, v.eposta, v.telefon ?? null, konu, v.mesaj || null, JSON.stringify(ek), KVKK_METIN_SURUMU, v.pazarlama ? 1 : 0, v.kaynakSayfa ?? null, ip, z.toISOString(), z.toISOString()).run();
   // 2) Bildirim yanıtı geciktirmesin: arka planda.
   c.ctx.waitUntil(bildirimGonder(ortam, id, v, z));
   // 3) Demo talebi: yayında güncel demo varsa kişiye özel, süreli indirme bağlantısı hemen verilir (ve yapılandırılmışsa e-postalanır).
@@ -108,7 +112,8 @@ export async function basvuruListe(c: YonetimIstegi) {
   if (durum === "acik") kosul.push("durum IN ('yeni','inceleniyor','geri-donus-bekleniyor')");
   else if (durum && (BASVURU_DURUMLARI as readonly string[]).includes(durum)) { kosul.push("durum = ?"); deg.push(durum); }
   else kosul.push("durum <> 'arsiv'");
-  if (kategori && Object.keys(TALEP_TURU_AD).includes(kategori)) { kosul.push("kategori = ?"); deg.push(kategori); }
+  if (kategori === "teklif") { kosul.push("konu LIKE ?"); deg.push(`${TEKLIF_KONUSU}:%`); }
+  else if (kategori && Object.keys(TALEP_TURU_AD).includes(kategori)) { kosul.push("kategori = ?"); deg.push(kategori); }
   if (ara) { kosul.push("(ad LIKE ? OR eposta LIKE ? OR sirket LIKE ? OR konu LIKE ?)"); deg.push(...Array(4).fill(`%${ara}%`)); }
   const sayfa = Math.max(1, Number(q.get("sayfa")) || 1), boyut = 50;
   const nerede = kosul.length ? `WHERE ${kosul.join(" AND ")}` : "";
@@ -204,7 +209,8 @@ export async function basvuruCsv(c: YonetimIstegi) {
   const q = c.url.searchParams, kosul: string[] = [], deg: unknown[] = [];
   const durum = q.get("durum"), kategori = q.get("kategori");
   if (durum && (BASVURU_DURUMLARI as readonly string[]).includes(durum)) { kosul.push("durum = ?"); deg.push(durum); }
-  if (kategori && Object.keys(TALEP_TURU_AD).includes(kategori)) { kosul.push("kategori = ?"); deg.push(kategori); }
+  if (kategori === "teklif") { kosul.push("konu LIKE ?"); deg.push(`${TEKLIF_KONUSU}:%`); }
+  else if (kategori && Object.keys(TALEP_TURU_AD).includes(kategori)) { kosul.push("kategori = ?"); deg.push(kategori); }
   const r = await c.ortam.DB.prepare(`SELECT * FROM basvurular ${kosul.length ? "WHERE " + kosul.join(" AND ") : ""} ORDER BY olusturma DESC LIMIT 5000`).bind(...deg).all<Satir>();
   const sutunlar = ["olusturma", "kategori", "durum", "ad", "sirket", "eposta", "telefon", "konu", "mesaj", "pazarlama_izni", "kvkk_metin_surumu", "kaynak_sayfa"];
   const satirlar = [sutunlar.join(";"), ...r.results.map((b) => sutunlar.map((s) => csvHucre(b[s])).join(";"))];

@@ -23,6 +23,8 @@ export default function ErpDemo() {
               <li>Sorularınıza ekran üzerinde yanıt</li>
               <li>Karşılanan ve karşılanmayan ihtiyaçların açık listesi</li>
             </ul>
+            <h2>Satın alma koşulları</h2>
+            <p>Tek seferlik satın alma, ömür boyu kullanım. Lansmana özel, paketinizin kapsamındaki 1 yıllık güncelleme ve geliştirme ücretsiz. <Link href="/fiyat-teklifi/">Fiyat ve teklif</Link></p>
             <h2>Verileriniz</h2>
             <p>Demo, demo verisiyle yapılır; gerçek verinizi paylaşmanız gerekmez.</p>
             <p><Link href="/urunler/adn-erp/demo/">Demo süreci hakkında</Link></p>

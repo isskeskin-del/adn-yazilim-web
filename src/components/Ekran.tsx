@@ -6,7 +6,7 @@ type Kayit = { alt: string; baslik: string; genislik: number; yukseklik: number;
 type Props = { ad: EkranAdi; boyutlar?: string; oncelikli?: boolean; aciklama?: string; className?: string };
 
 /** Gerçek ADN ERP ekranı (demo verisi). AVIF → WebP, duyarlı genişlikler, sabit en-boy (CLS önlenir).
- *  Kırpımı tanımlı ekranlarda masaüstünde "yakin", telefonda "dar" kırpım gösterilir (yazılar okunur kalır); tam ekran bağlantıyla açılır. */
+ *  Kırpımı tanımlı ekranlarda masaüstünde "yakin", telefonda "dar" kırpım gösterilir (yazılar okunur kalır); görsele tıklayınca tamamı büyüteçte açılır (Buyutec.tsx). */
 export function Ekran({ ad, boyutlar = "(max-width: 900px) 100vw, 60vw", oncelikli = false, aciklama, className }: Props) {
   const m: Kayit = manifest[ad];
   const ana: Kirpim = m.yakin ?? m;
@@ -16,7 +16,7 @@ export function Ekran({ ad, boyutlar = "(max-width: 900px) 100vw, 60vw", oncelik
   const DAR = "(max-width: 600px)";
   return (
     <figure className={`ekran ${className ?? ""}`}>
-      <div className="ekran__cerceve">
+      <a className="ekran__cerceve" href={`/images/urun/${ad}-1600.webp`} data-buyut={`ADN ERP — ${m.baslik}`}>
         <picture>
           {m.dar ? <>
             <source media={DAR} type="image/avif" srcSet={set(`${ad}-dar`, m.dar, "avif")} sizes="100vw" width={m.dar.genislik} height={m.dar.yukseklik} />
@@ -34,9 +34,10 @@ export function Ekran({ ad, boyutlar = "(max-width: 900px) 100vw, 60vw", oncelik
             fetchPriority={oncelikli ? "high" : "auto"}
           />
         </picture>
-      </div>
+        <span className="ekran__buyut"><span aria-hidden="true">⤢</span> Büyüt</span>
+      </a>
       <figcaption>
-        <span>{aciklama ?? `ADN ERP — ${m.baslik}`}{m.yakin ? <> · <a href={`/images/urun/${ad}-1600.webp`} aria-label={`${m.baslik}: tam ekran görüntüsünü aç`}>tam ekran</a></> : null}</span>
+        <span>{aciklama ?? `ADN ERP — ${m.baslik}`}</span>
         <span className="ekran__not">Demo verisi</span>
       </figcaption>
     </figure>

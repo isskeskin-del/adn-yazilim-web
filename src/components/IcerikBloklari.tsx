@@ -24,7 +24,7 @@ export function IcerikBloklari({ bloklar, medyaCoz, onek = "blok" }: { bloklar: 
             if (!m) return null;
             return (
               <figure key={k} className="icerik-gorsel">
-                <img src={m.url} alt={b.alt ?? m.alt ?? ""} width={m.genislik} height={m.yukseklik} loading="lazy" decoding="async" />
+                <a href={m.url} data-buyut={b.aciklama ?? b.alt ?? m.alt ?? ""}><img src={m.url} alt={b.alt ?? m.alt ?? ""} width={m.genislik} height={m.yukseklik} loading="lazy" decoding="async" /></a>
                 {b.aciklama ? <figcaption className="kucuk">{b.aciklama}</figcaption> : null}
               </figure>
             );

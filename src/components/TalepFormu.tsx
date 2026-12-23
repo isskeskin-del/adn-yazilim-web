@@ -152,7 +152,18 @@ export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) 
           </>
         ) : null}
 
-        {tur === "demo" ? (
+        {tur === "teklif" ? (
+          <div className="form__alan form__alan--genis">
+            <label htmlFor={id("paket")}>Düşündüğünüz paket <span aria-hidden="true">*</span></label>
+            <select id={id("paket")} name="paket" defaultValue="" {...alanOz("paket")}>
+              <option value="">Seçiniz</option>
+              {SECENEKLER.paket.map((s) => <option key={s}>{s}</option>)}
+            </select>
+            {hataMetni("paket")}
+          </div>
+        ) : null}
+
+        {tur === "demo" || tur === "teklif" ? (
           <>
             <div className="form__alan">
               <label htmlFor={id("sektor")}>Sektör <span aria-hidden="true">*</span></label>
@@ -173,7 +184,7 @@ export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) 
           </>
         ) : null}
 
-        {tur === "proje" || tur === "entegrasyon" || tur === "demo" ? (
+        {tur === "proje" || tur === "entegrasyon" || tur === "demo" || tur === "teklif" ? (
           <div className="form__alan form__alan--genis">
             <label htmlFor={id("mevcutSistem")}>Bugün kullandığınız program / sistem <span className="form__ist">(isteğe bağlı)</span></label>
             <input id={id("mevcutSistem")} name="mevcutSistem" maxLength={SINIR.kisa} placeholder={tur === "entegrasyon" ? "Örn. muhasebe programı + e-ticaret altyapısı" : "Örn. Excel, bir muhasebe programı"} {...alanOz("mevcutSistem")} />
@@ -183,9 +194,9 @@ export function TalepFormu({ tur: ilkTur, turSecimi, varsayilanHizmet }: Props) 
 
         <div className="form__alan form__alan--genis">
           <label htmlFor={id("mesaj")}>
-            {tur === "demo" ? <>Demoda özellikle görmek istedikleriniz <span className="form__ist">(isteğe bağlı)</span></> : tur === "entegrasyon" ? <>Hangi sistemler, hangi veri? <span aria-hidden="true">*</span></> : tur === "proje" ? <>İhtiyacınızı kısaca anlatın <span aria-hidden="true">*</span></> : <>Mesajınız <span aria-hidden="true">*</span></>}
+            {tur === "teklif" ? <>Teklife eklenmesini istedikleriniz: modül geliştirme, veri aktarımı, entegrasyon <span className="form__ist">(isteğe bağlı)</span></> : tur === "demo" ? <>Demoda özellikle görmek istedikleriniz <span className="form__ist">(isteğe bağlı)</span></> : tur === "entegrasyon" ? <>Hangi sistemler, hangi veri? <span aria-hidden="true">*</span></> : tur === "proje" ? <>İhtiyacınızı kısaca anlatın <span aria-hidden="true">*</span></> : <>Mesajınız <span aria-hidden="true">*</span></>}
           </label>
-          <textarea id={id("mesaj")} name="mesaj" rows={6} maxLength={SINIR.mesaj} required={tur !== "demo"} {...alanOz("mesaj")} />
+          <textarea id={id("mesaj")} name="mesaj" rows={6} maxLength={SINIR.mesaj} required={tur !== "demo" && tur !== "teklif"} {...alanOz("mesaj")} />
           {hataMetni("mesaj")}
         </div>
       </div>

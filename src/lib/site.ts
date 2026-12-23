@@ -53,6 +53,7 @@ export const ANA_MENU: NavOgesi[] = [
   { ad: "Ürünler", yol: "/urunler/" },
   { ad: "Hizmetler", yol: "/hizmetler/" },
   { ad: "Sektörler", yol: "/sektorler/" },
+  { ad: "Fiyatlar", yol: "/fiyat-teklifi/" },
   { ad: "Teknoloji", yol: "/teknoloji/" },
   { ad: "Kaynak Merkezi", yol: "/kaynaklar/" },
   { ad: "Hakkımızda", yol: "/hakkimizda/" },

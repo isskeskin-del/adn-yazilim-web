@@ -29,6 +29,8 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 
 - **SEO turu (2026-12-23):** başlık/açıklamalar anahtar kelime haritasına göre yenilendi; sektör sayfalarında `h1` ve `okumalar` alanı; `OkumaListesi` iç bağlantıları; Organization `founder`. Üç yeni makale canlı D1'e `scripts/d1/seo-makaleleri.sql` ile, push'tan ÖNCE eklenir.
 
+- **Fiyat/teklif (2026-12-23):** satış koşullarının tek kaynağı `src/content/fiyat.ts`; sayfa `/fiyat-teklifi/`, form türü `teklif` (D1'de `genel` + konu öneki). Büyüteç `Buyutec.tsx` (`data-buyut`), geri dönüş `GeriCubugu.tsx`, sektör çizimleri `public/images/sektor/`. Panelde düzenlenebilsin diye `scripts/d1/fiyat-sayfasi.sql`.
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

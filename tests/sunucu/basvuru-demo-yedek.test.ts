@@ -47,6 +47,11 @@ describe("başvurular", () => {
       const r = await talepGonder(new Istemci(t.ortam, `192.0.2.${10 + i}`), talepGovdesi({ tur, hizmet: "Özel yazılım" }));
       assert.equal(r.durum, 200, `${tur}: ${r.metin}`);
     }
+    const tk = await talepGonder(new Istemci(t.ortam, "192.0.2.40"), talepGovdesi({ tur: "teklif", paket: "Profesyonel", sektor: "Üretim", kullanici: "6–25", mesaj: "" }));
+    assert.equal(tk.durum, 200, tk.metin);
+    const teklifler = (await y.get("/api/yonetim/basvurular?kategori=teklif")).govde.basvurular;
+    assert.equal(teklifler.length, 1);
+    assert.equal(teklifler[0].konu, "Fiyat teklifi: Profesyonel");
     const once = (await y.get("/api/yonetim/basvurular")).govde.toplam;
     const z = new Istemci(t.ortam, "192.0.2.50");
     assert.equal((await talepGonder(z, talepGovdesi({ web_sitesi: "http://spam" }))).durum, 200, "bot başarı görür");

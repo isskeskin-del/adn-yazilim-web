@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { Kirinti } from "@/components/Kirinti";
 import { SayfaBasi } from "@/components/SayfaBasi";
-import { Satirlar } from "@/components/Satirlar";
+import { SektorGorseli } from "@/components/SektorGorseli";
 import { CtaBant } from "@/components/CtaBant";
 import { SEKTORLER } from "@/content/sektorler";
 import { sayfaMeta } from "@/lib/seo";
@@ -13,7 +14,9 @@ export default function Sektorler() {
       <Kirinti ogeler={[{ ad: "Sektörler", yol: "/sektorler/" }]} />
       <SayfaBasi yol="/sektorler/" etiket="Sektörler" baslik="Her sektörün tıkandığı yer farklıdır."
         giris={<p>Aynı ERP modülü bir üreticide maliyet sorusuna, bir toptancıda vade sorusuna cevap verir. Sektör sayfalarında önce sorunu, sonra o sorunu karşılayan modülleri ve durumlarını yazdık.</p>} />
-      <section className="kap bolum--siki"><Satirlar ogeler={SEKTORLER.map((s) => ({ ad: s.ad, yol: `/sektorler/${s.slug}/`, aciklama: s.ozet }))} /></section>
+      <section className="kap bolum--siki"><ul className="kartlar">{SEKTORLER.map((s) => (
+        <li key={s.slug}><Link href={`/sektorler/${s.slug}/`}><SektorGorseli slug={s.slug} /><h2 className="kartlar__ad">{s.ad}</h2><span className="kartlar__aciklama">{s.ozet}</span><span className="kartlar__ok" aria-hidden="true">→</span></Link></li>
+      ))}</ul></section>
       <CtaBant />
     </>
   );

@@ -1,0 +1,2 @@
+-- Fiyat ve teklif sayfasını panelde (Sayfalar) düzenlenebilir yapar. Tekrar çalıştırılabilir.
+INSERT OR IGNORE INTO sayfalar (id, tur, yol, baslik, durum, menude, sira, taslak, yayindaki, yayin_tarihi, olusturma, guncelleme, guncelleyen) VALUES ('sistem-fiyat-teklifi', 'sistem', '/fiyat-teklifi/', 'Fiyat ve teklif', 'yayinda', 1, 35, '{"seo":{},"hero":{},"bloklar":[]}', '{"yol":"/fiyat-teklifi/","baslik":"Fiyat ve teklif","icerik":{"seo":{},"hero":{},"bloklar":[]}}', '2026-12-22T00:00:00.000Z', '2026-12-22T00:00:00.000Z', '2026-12-22T00:00:00.000Z', 'tohum');

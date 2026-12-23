@@ -1,7 +1,7 @@
 // Form talebi şeması ve doğrulaması — TEK KAYNAK. Tarayıcı (ön kontrol) ve sunucu (functions/api/talep.ts, asıl kontrol) aynı kodu kullanır.
 // Bu dosya Cloudflare Pages Functions tarafından da derlendiği için yalnız göreli içe aktarım ve platformdan bağımsız kod içerir.
 
-export const TALEP_TURLERI = ["genel", "proje", "entegrasyon", "demo", "isbirligi", "diger"] as const;
+export const TALEP_TURLERI = ["genel", "proje", "entegrasyon", "demo", "teklif", "isbirligi", "diger"] as const;
 export type TalepTuru = (typeof TALEP_TURLERI)[number];
 
 export const TALEP_TURU_AD: Record<TalepTuru, string> = {
@@ -9,6 +9,7 @@ export const TALEP_TURU_AD: Record<TalepTuru, string> = {
   proje: "Özel yazılım projesi",
   entegrasyon: "Entegrasyon / veri aktarımı",
   demo: "ADN ERP demo talebi",
+  teklif: "Fiyat teklifi",
   isbirligi: "İş birliği",
   diger: "Diğer",
 };
@@ -23,6 +24,7 @@ export const SECENEKLER = {
   zaman: ["Hemen", "1–3 ay içinde", "3–6 ay içinde", "Araştırma aşamasındayım"],
   sektor: ["Üretim", "Gıda üretimi", "Toptan ticaret", "Perakende", "İnşaat", "Hizmet", "Diğer"],
   kullanici: ["1–5", "6–25", "26–100", "100+"],
+  paket: ["Başlangıç", "Profesyonel", "Kurumsal", "Henüz emin değilim"],
 } as const;
 
 export type TalepGirdisi = {
@@ -30,7 +32,7 @@ export type TalepGirdisi = {
   ad: string; eposta: string; telefon?: string; sirket?: string;
   konu?: string; mesaj: string;
   hizmet?: string; zaman?: string; mevcutSistem?: string;
-  sektor?: string; kullanici?: string;
+  sektor?: string; kullanici?: string; paket?: string;
   kvkk: boolean;          // aydınlatma metni okundu (zorunlu)
   pazarlama: boolean;     // ayrı, isteğe bağlı ticari ileti izni
   // bot önlemleri
@@ -80,18 +82,20 @@ export function talepDogrula(ham: unknown, simdi = Date.now()): DogrulamaSonucu 
   const konu = tekSatir(g.konu, "konu", SINIR.kisa, h, tur === "genel" || tur === "isbirligi" || tur === "diger", "Konu");
   const mevcutSistem = tekSatir(g.mevcutSistem, "mevcutSistem", SINIR.kisa, h, false, "Mevcut sistem");
 
+  const mesajIstege = tur === "demo" || tur === "teklif";
   const mesajHam = typeof g.mesaj === "string" ? g.mesaj.normalize("NFC").replace(/\r\n/g, "\n").trim() : "";
   let mesaj = mesajHam;
-  if (!mesaj) { if (tur !== "demo") h.mesaj = "Mesaj zorunludur."; }
+  if (!mesaj) { if (!mesajIstege) h.mesaj = "Mesaj zorunludur."; }
   else if (mesaj.length > SINIR.mesaj) h.mesaj = `Mesaj en fazla ${SINIR.mesaj} karakter olabilir.`;
   else if (KONTROL.test(mesaj)) h.mesaj = "Mesaj geçersiz karakter içeriyor.";
-  else if (tur !== "demo" && mesaj.length < 10) h.mesaj = "Lütfen ihtiyacınızı birkaç cümleyle anlatın.";
+  else if (!mesajIstege && mesaj.length < 10) h.mesaj = "Lütfen ihtiyacınızı birkaç cümleyle anlatın.";
   if (!mesaj) mesaj = "";
 
   const hizmet = secenek(g.hizmet, SECENEKLER.hizmet, "hizmet", h, tur === "proje", "Hizmet türü");
   const zaman = secenek(g.zaman, SECENEKLER.zaman, "zaman", h, false, "Zamanlama");
-  const sektor = secenek(g.sektor, SECENEKLER.sektor, "sektor", h, tur === "demo", "Sektör");
-  const kullanici = secenek(g.kullanici, SECENEKLER.kullanici, "kullanici", h, tur === "demo", "Kullanıcı sayısı");
+  const sektor = secenek(g.sektor, SECENEKLER.sektor, "sektor", h, mesajIstege, "Sektör");
+  const kullanici = secenek(g.kullanici, SECENEKLER.kullanici, "kullanici", h, mesajIstege, "Kullanıcı sayısı");
+  const paket = secenek(g.paket, SECENEKLER.paket, "paket", h, tur === "teklif", "Paket");
 
   const kvkk = g.kvkk === true || g.kvkk === "on" || g.kvkk === "true";
   if (!kvkk) h.kvkk = "Devam etmek için aydınlatma metnini okuduğunuzu onaylayınız.";
@@ -109,7 +113,7 @@ export function talepDogrula(ham: unknown, simdi = Date.now()): DogrulamaSonucu 
   return {
     gecerli: true,
     bot,
-    veri: { tur, ad: ad!, eposta: eposta!.toLowerCase(), telefon, sirket, konu, mesaj, hizmet, zaman, mevcutSistem, sektor, kullanici, kvkk, pazarlama, kaynakSayfa },
+    veri: { tur, ad: ad!, eposta: eposta!.toLowerCase(), telefon, sirket, konu, mesaj, hizmet, zaman, mevcutSistem, sektor, kullanici, paket, kvkk, pazarlama, kaynakSayfa },
   };
 }
 
@@ -120,7 +124,7 @@ export function talepOzeti(v: TalepGirdisi, zaman: Date): string {
     `Yeni talep — ${TALEP_TURU_AD[v.tur]}\n` +
     `Zaman: ${zaman.toISOString()}\n\n` +
     s("Ad soyad", v.ad) + s("E-posta", v.eposta) + s("Telefon", v.telefon) + s("Şirket", v.sirket) +
-    s("Konu", v.konu) + s("Hizmet", v.hizmet) + s("Sektör", v.sektor) + s("Kullanıcı sayısı", v.kullanici) +
+    s("Konu", v.konu) + s("Hizmet", v.hizmet) + s("Sektör", v.sektor) + s("Kullanıcı sayısı", v.kullanici) + s("Paket", v.paket) +
     s("Zamanlama", v.zaman) + s("Mevcut sistem", v.mevcutSistem) +
     `Aydınlatma metni okundu: evet\nTicari ileti izni: ${v.pazarlama ? "VERİLDİ" : "verilmedi"}\n\n` +
     (v.mesaj ? `Mesaj:\n${v.mesaj}\n` : "")

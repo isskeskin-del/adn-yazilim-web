@@ -17,6 +17,7 @@ export function haritaSayfalari(): HaritaSayfasi[] {
     { yol: "/urunler/adn-erp/demo/", oncelik: 0.5, degisim: "yearly" },
     { yol: "/hizmetler/", oncelik: 0.8, degisim: "monthly" },
     { yol: "/sektorler/", oncelik: 0.7, degisim: "monthly" },
+    { yol: "/fiyat-teklifi/", oncelik: 0.9, degisim: "monthly" },
     { yol: "/teknoloji/", oncelik: 0.5, degisim: "yearly" },
     { yol: "/kaynaklar/", oncelik: 0.7, degisim: "weekly" },
     { yol: "/kaynaklar/sozluk/", oncelik: 0.5, degisim: "monthly" },

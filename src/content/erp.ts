@@ -64,7 +64,7 @@ export const ERP_OZELLIKLER: { baslik: string; metin: string }[] = [
 export const ERP_SSS: { soru: string; cevap: string }[] = [
   { soru: "ADN ERP bulutta mı çalışıyor?", cevap: "Hayır. ADN ERP bir Windows masaüstü uygulamasıdır; veritabanı (PostgreSQL) işletmenizin bilgisayarında ya da sunucusunda kurulur. Şubeler arası kullanım güvenli ağ bağlantısıyla yapılır." },
   { soru: "e-Fatura kesebilir miyim?", cevap: "e-Dönüşüm modülü belgeleri UBL-TR biçiminde hazırlar ve durumlarını izler. Canlı gönderim için yetkili bir özel entegratörle sözleşmeniz olmalıdır; bağlantı kurulumda o entegratöre göre yapılandırılıp gerçek hesapla doğrulanır." },
-  { soru: "Fiyatlar nasıl belirleniyor?", cevap: "Paket (Başlangıç, Profesyonel, Kurumsal), kullanıcı sayısı ve kurulum/aktarım kapsamına göre teklif hazırlanır. Sitede liste fiyatı yayınlamıyoruz; demo görüşmesinde ihtiyaca göre netleşir." },
+  { soru: "Fiyatlar nasıl belirleniyor?", cevap: "ADN ERP tek seferlik satın almayla, ömür boyu kullanım hakkıyla sunulur. Fiyat; paket (Başlangıç, Profesyonel, Kurumsal), kullanıcı sayısı ve kurulum/aktarım kapsamına göre teklifle belirlenir. Lansman döneminde paketinizin kapsamındaki 1 yıllık güncelleme ve geliştirmeler ücretsizdir." },
   { soru: "Mevcut programımdan geçiş yapılabilir mi?", cevap: "Cari, stok ve açılış bakiyeleri Excel şablonlarıyla aktarılır; mutabakat yapılmadan geçiş günü ilan edilmez. Ayrıntılar veri aktarımı hizmet sayfasında." },
   { soru: "Demo nasıl oluyor?", cevap: "Demo verisiyle kurulmuş bir ortamda, sizin sektörünüzdeki akışlar üzerinden canlı gösterim yaparız. Demo için gerçek verinizi paylaşmanız gerekmez." },
 ];

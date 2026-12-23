@@ -22,6 +22,7 @@ export const SISTEM_SAYFALARI: SistemSayfasi[] = [
   ...HIZMET.map(([s, b]) => ({ yol: `/hizmetler/${s}/`, baslik: b })),
   { yol: "/sektorler/", baslik: "Sektör çözümleri", menu: { ad: "Sektörler", sira: 30 } },
   ...SEKTOR.map(([s, b]) => ({ yol: `/sektorler/${s}/`, baslik: b })),
+  { yol: "/fiyat-teklifi/", baslik: "Fiyat ve teklif", menu: { ad: "Fiyatlar", sira: 35 } },
   { yol: "/teknoloji/", baslik: "Teknoloji", menu: { ad: "Teknoloji", sira: 40 } },
   { yol: "/kaynaklar/", baslik: "Kaynak Merkezi", menu: { ad: "Kaynak Merkezi", sira: 50 } },
   { yol: "/kaynaklar/sozluk/", baslik: "Sözlük" },

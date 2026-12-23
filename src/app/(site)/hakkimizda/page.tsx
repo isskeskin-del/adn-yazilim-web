@@ -6,7 +6,7 @@ import { KURUCU, SIRKET } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 import { makaleYolu } from "@/lib/kaynaklar";
 
-export const metadata = sayfaMeta({ baslik: "Hakkımızda", aciklama: "ADN Yazılım: kendi ERP ürününü geliştiren ve işletmelere özel yazılım çözümleri üreten yazılım firması. Kurucusu İsmail Keskin’in 13 yıllık muhasebe ve finans tecrübesiyle.", yol: "/hakkimizda/" });
+export const metadata = sayfaMeta({ baslik: "Hakkımızda: Kurucumuz İsmail Keskin", aciklama: "ADN Yazılım, 13 yıllık muhasebe ve finans tecrübesine sahip İsmail Keskin tarafından kuruldu. Kendi ERP ürününü ve işletmelere özel yazılım geliştirir.", yol: "/hakkimizda/" });
 
 export default function Hakkimizda() {
   const kurucuYazisi = makaleYolu(KURUCU.makaleSlug);

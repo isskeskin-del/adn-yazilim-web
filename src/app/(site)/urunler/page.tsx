@@ -5,7 +5,7 @@ import { Satirlar } from "@/components/Satirlar";
 import { CtaBant } from "@/components/CtaBant";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Ürünler", aciklama: "ADN Yazılım ürünleri: çok firmalı, modüler masaüstü ERP uygulaması ADN ERP ve ürün yaklaşımımız.", yol: "/urunler/" });
+export const metadata = sayfaMeta({ baslik: "Yazılım Ürünlerimiz: ADN ERP", aciklama: "ADN Yazılım ürünleri: muhasebe, stok, üretim ve proje takibini tek veritabanında toplayan çok firmalı, modüler masaüstü ERP programı ADN ERP.", yol: "/urunler/" });
 
 export default function Urunler() {
   return (

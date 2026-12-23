@@ -8,7 +8,7 @@ import { CTA } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 
 export const metadata = sayfaMeta({
-  baslik: "ADN ERP Modülleri ve Durumları",
+  baslik: "ERP Modülleri: Stok, Muhasebe, Üretim, Satış",
   aciklama: "ADN ERP'nin 25 lisanslanabilir modülü: ne yaptıkları, hangi pakette oldukları ve durumları (mevcut, geliştirildi, planlı, dış entegrasyon gerekir).",
   yol: "/urunler/adn-erp/moduller/",
 });
@@ -18,7 +18,7 @@ export default function Moduller() {
   return (
     <>
       <Kirinti ogeler={[{ ad: "Ürünler", yol: "/urunler/" }, { ad: "ADN ERP", yol: "/urunler/adn-erp/" }, { ad: "Modüller", yol: "/urunler/adn-erp/moduller/" }]} />
-      <SayfaBasi yol="/urunler/adn-erp/moduller/" etiket="ADN ERP" baslik="Modüller ve durumları"
+      <SayfaBasi yol="/urunler/adn-erp/moduller/" etiket="ADN ERP" baslik="ERP modülleri ve durumları"
         giris={<p>Bu liste ürünün kendi modül kaydından (lisans kataloğu) çıkarılmıştır. Her satırın yanında bugünkü durumu yazar; bir özelliğin olmadığı yerde “var” demiyoruz.</p>} />
       <section className="kap bolum--siki" aria-labelledby="durum-b">
         <h2 id="durum-b" className="etiket">Durum etiketleri</h2>

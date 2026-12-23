@@ -3,7 +3,7 @@ import { SayfaBasi } from "@/components/SayfaBasi";
 import { TalepFormu } from "@/components/TalepFormu";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Projenizi Konuşalım", aciklama: "Özel yazılım, entegrasyon ya da veri aktarımı ihtiyacınızı anlatın; ilk görüşmede hazır ürünün mü özel çözümün mü daha doğru olduğunu açıkça söyleyelim.", yol: "/proje-talebi/" });
+export const metadata = sayfaMeta({ baslik: "Özel Yazılım Proje Talebi", aciklama: "Özel yazılım, entegrasyon ya da veri aktarımı ihtiyacınızı anlatın; ilk görüşmede hazır ürünün mü özel çözümün mü daha doğru olduğunu açıkça söyleyelim.", yol: "/proje-talebi/" });
 
 export default function ProjeTalebi() {
   return (

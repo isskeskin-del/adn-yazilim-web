@@ -12,8 +12,8 @@ import { CTA } from "@/lib/site";
 import { ldGrafi, sayfaMeta, softwareLd } from "@/lib/seo";
 
 export const metadata = sayfaMeta({
-  baslik: "ADN ERP — Çok Firmalı, Modüler ERP Yazılımı",
-  aciklama: "ADN ERP: muhasebe, cari, stok, satın alma, satış, üretim, maliyet, proje-şantiye ve insan kaynakları için çok firmalı, modüler masaüstü ERP. Durum etiketli modül listesi.",
+  baslik: "ADN ERP — Çok Firmalı, Modüler ERP Programı",
+  aciklama: "ADN ERP; muhasebe, cari, stok, satış, üretim, maliyet, şantiye ve insan kaynaklarını tek veritabanında toplayan çok firmalı, modüler ERP programıdır.",
   yol: "/urunler/adn-erp/",
 });
 

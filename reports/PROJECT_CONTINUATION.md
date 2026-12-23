@@ -27,6 +27,8 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 - **Canlı önizleme:** https://adn-yazilim-web.pages.dev (içerik panelden/D1’den gelir). Depoya eklenen yeni makale canlı D1’e kendiliğinden girmez; bu makale için `scripts/d1/kurucu-makalesi.sql` push’tan ÖNCE `wrangler d1 execute ... --remote --file` ile çalıştırılır.
 - **Alan adı:** adnyazilim.com (kayıt: Hostinger, DNS: Cloudflare, 2026-12-23). Site bu adrese göre derlenir; `VARSAYILAN_URL` `src/lib/site.ts` içindedir. pages.dev adresi `public/_headers` ile arama motorlarına kapalıdır, öyle kalmalı. E-posta kayıtları (DKIM, autoconfig, autodiscover) Cloudflare’de "DNS only" kalmalı. Resend alan adı doğrulandı (eu-west-1; `send`, `rsend`, `resend._domainkey`): gönderen bildirim@adnyazilim.com, talep bildirimi info@adnyazilim.com. Resend’in "receiving" MX @ kaydı EKLENMEZ (Hostinger postasını keser).
 
+- **SEO turu (2026-12-23):** başlık/açıklamalar anahtar kelime haritasına göre yenilendi; sektör sayfalarında `h1` ve `okumalar` alanı; `OkumaListesi` iç bağlantıları; Organization `founder`. Üç yeni makale canlı D1'e `scripts/d1/seo-makaleleri.sql` ile, push'tan ÖNCE eklenir.
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

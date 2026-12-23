@@ -10,8 +10,8 @@ import { makaleler, makaleYolu } from "@/lib/kaynaklar";
 import { EkBloklar } from "@/components/EkBloklar";
 
 export const metadata = sayfaMeta({
-  baslik: "İşinizi anlayan yazılım",
-  aciklama: "ADN Yazılım kendi yazılım ürünlerini geliştirir ve işletmenize özel yazılım, entegrasyon, veri aktarımı ve otomasyon çözümleri kurar. Amiral gemisi ürün: ADN ERP.",
+  baslik: "ERP Programı ve Özel Yazılım Geliştirme",
+  aciklama: "ADN Yazılım; üretim, ticaret ve inşaat işletmeleri için ADN ERP programını ve işletmenize özel yazılım, entegrasyon ve veri aktarımı çözümlerini geliştirir.",
   yol: "/",
 });
 

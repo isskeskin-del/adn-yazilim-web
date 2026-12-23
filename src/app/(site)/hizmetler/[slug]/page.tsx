@@ -9,7 +9,19 @@ import { CtaBant } from "@/components/CtaBant";
 import { JsonLd } from "@/components/JsonLd";
 import { HIZMETLER, hizmetBul, type Imza } from "@/content/hizmetler";
 import { SEKTORLER } from "@/content/sektorler";
+import { OkumaListesi } from "@/components/OkumaListesi";
 import { ldGrafi, sayfaMeta, serviceLd } from "@/lib/seo";
+
+const OKUMALAR: Record<string, string[]> = {
+  "ozel-yazilim-gelistirme": ["ozel-yazilim-ne-zaman-gerekir", "erp-ve-muhasebe-programi-farki"],
+  "masaustu-yazilim-gelistirme": ["ozel-yazilim-ne-zaman-gerekir", "erp-nedir"],
+  "web-uygulama-gelistirme": ["ozel-yazilim-ne-zaman-gerekir", "santiye-maliyeti-ve-hakedis-takibi"],
+  "yazilim-entegrasyonu": ["erp-ve-muhasebe-programi-farki", "stok-takibi-nasil-yapilir"],
+  "veri-aktarimi": ["excelden-erpye-gecis", "erp-gecis-sureci"],
+  "is-surecleri-otomasyonu": ["muhasebe-masasindan-erpye", "santiye-maliyeti-ve-hakedis-takibi"],
+  "veri-analitigi": ["uretim-maliyeti-nasil-hesaplanir", "stok-takibi-nasil-yapilir"],
+  "yapay-zeka-cozumleri": ["ozel-yazilim-ne-zaman-gerekir", "muhasebe-masasindan-erpye"],
+};
 
 export const dynamicParams = false;
 export function generateStaticParams() { return HIZMETLER.map((h) => ({ slug: h.slug })); }
@@ -122,6 +134,7 @@ export default async function HizmetSayfasi({ params }: { params: Promise<{ slug
           </div>
         </div>
       </div>
+      <OkumaListesi sluglar={OKUMALAR[h.slug] ?? []} />
       <CtaBant baslik={`${h.kisaAd} için ihtiyacınızı konuşalım.`} />
       <JsonLd veri={ldGrafi(serviceLd(h.ad, h.metaAciklama, yol))} />
     </>

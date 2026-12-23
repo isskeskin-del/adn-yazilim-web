@@ -3,7 +3,7 @@ import { SayfaBasi } from "@/components/SayfaBasi";
 import { CtaBant } from "@/components/CtaBant";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Teknoloji ve Mühendislik Yaklaşımı", aciklama: "ADN Yazılım'ın kullandığı teknolojiler ve mühendislik ilkeleri: PostgreSQL ve satır düzeyi güvenlik, otomatik test, kontrollü veritabanı geçişleri, yerel yapay zekâ.", yol: "/teknoloji/" });
+export const metadata = sayfaMeta({ baslik: "Teknoloji ve Mühendislik Yaklaşımı", aciklama: "ADN Yazılım'ın kullandığı teknolojiler ve mühendislik ilkeleri: PostgreSQL, satır düzeyi güvenlik, otomatik test ve yerel yapay zekâ.", yol: "/teknoloji/" });
 
 const KATMANLAR = [
   { ad: "Masaüstü uygulamalar", metin: "Python ve Qt (PySide6). Klavye öncelikli ekranlar, açık/koyu tema, ölçeklenebilir arayüz." },

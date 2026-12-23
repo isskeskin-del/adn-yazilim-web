@@ -34,8 +34,9 @@
 | Problem: Excel | Excel ile işletme yönetimi, Excel'den programa geçiş | Bilgi / problem | `/kaynaklar/excelden-erpye-gecis/` | veri aktarımı hizmeti | Yüksek |
 | Problem: geçiş | ERP programına geçiş, ERP geçiş süreci | Bilgi | `/kaynaklar/erp-gecis-sureci/` | veri aktarımı | Orta |
 | Uzman görüşü | muhasebeci gözüyle ERP seçimi, ay sonu kapanış listesi | Bilgi → güven | `/kaynaklar/muhasebe-masasindan-erpye/` | `/hakkimizda/`, ana sayfa | Orta |
-| Problem: maliyet | üretim maliyeti hesaplama | Bilgi | (planlı içerik) | üretim | Orta |
-| Problem: stok | stok ve depo takibi | Bilgi | (planlı içerik) | toptan | Orta |
+| Problem: maliyet | üretim maliyeti nasıl hesaplanır, birim maliyet | Bilgi | `/kaynaklar/uretim-maliyeti-nasil-hesaplanir/` | üretim, gıda | Yüksek |
+| Problem: stok | stok takibi nasıl yapılır, stok neden tutmaz | Bilgi | `/kaynaklar/stok-takibi-nasil-yapilir/` | toptan, perakende | Yüksek |
+| Problem: hakediş | hakediş nasıl hesaplanır, şantiye maliyeti | Bilgi | `/kaynaklar/santiye-maliyeti-ve-hakedis-takibi/` | inşaat | Yüksek |
 
 ## Yerel
 

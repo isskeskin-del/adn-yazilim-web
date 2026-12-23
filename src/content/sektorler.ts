@@ -4,6 +4,8 @@ import type { SoruCevap } from "@/components/Sss";
 export type Sektor = {
   slug: string;
   ad: string;
+  h1: string;           // aranan ifade: anahtar kelime haritasındaki birincil kelime
+  okumalar: string[];   // Kaynak Merkezi makaleleri (yayında olmayan kendiliğinden atlanır)
   ozet: string;
   metaBaslik: string;
   metaAciklama: string;
@@ -21,9 +23,11 @@ export const SEKTORLER: Sektor[] = [
   {
     slug: "uretim",
     ad: "Üretim",
+    h1: "Üretim takip programı",
+    okumalar: ["uretim-maliyeti-nasil-hesaplanir", "stok-takibi-nasil-yapilir", "erp-nedir"],
     ozet: "Reçeteden maliyete: üretim emri, sarf, fire ve maliyet kapanışı tek zincirde.",
-    metaBaslik: "Üretim İşletmeleri İçin ERP ve Yazılım Çözümleri",
-    metaAciklama: "Reçete, üretim emri, malzeme ihtiyaç planlaması, fire, kalite ve maliyet muhasebesi: üretim işletmeleri için ADN ERP ve özel yazılım çözümleri.",
+    metaBaslik: "Üretim Takip Programı: Reçete, MRP, Maliyet",
+    metaAciklama: "Üretim takip programı ADN ERP ile reçete, üretim emri, malzeme ihtiyaç planlaması (MRP), fire, kalite ve gerçek birim maliyet tek zincirde.",
     giris: "Üretimde kârı belirleyen rakam çoğu zaman ay sonunda ortaya çıkar: reçetede yazan ile gerçekte tüketilen arasındaki fark. Bu farkı ay sonunda değil, üretim emri kapanırken görmek gerekir.",
     sorunlar: [
       { baslik: "Reçete ile gerçek tüketim ayrışıyor", metin: "Reçetede 10 kg görünen hammadde sahada 11 kg harcanıyor; fark fire mi, ölçü hatası mı, kayıt eksikliği mi bilinmiyor." },
@@ -50,9 +54,11 @@ export const SEKTORLER: Sektor[] = [
   {
     slug: "gida-uretim",
     ad: "Gıda üretimi",
+    h1: "Gıda üretim ve reçete maliyet programı",
+    okumalar: ["uretim-maliyeti-nasil-hesaplanir", "stok-takibi-nasil-yapilir", "excelden-erpye-gecis"],
     ozet: "Gramaj, porsiyon ve fire; reçete maliyeti gerçek alış fiyatıyla.",
-    metaBaslik: "Gıda Üretimi ve Toplu Yemek İçin Reçete ve Maliyet Yönetimi",
-    metaAciklama: "Gıda üretimi ve toplu yemek işletmeleri için gramaj bazlı reçete, alış fiyatı değişiminin maliyete etkisi, fire ve stok takibi.",
+    metaBaslik: "Gıda Üretim Programı: Reçete Maliyeti, Fire",
+    metaAciklama: "Gıda üretimi ve toplu yemek işletmeleri için üretim programı: gramaj bazlı reçete, güncel alış fiyatıyla porsiyon maliyeti, fire ve stok takibi.",
     giris: "Gıdada marj ince, fiyat hareketli. Bir hafta içinde yağın ya da etin fiyatı değiştiğinde, satış fiyatına dokunmadan önce porsiyon maliyetinin ne olduğunu bilmek gerekir.",
     sorunlar: [
       { baslik: "Alış fiyatı değişiyor, reçete maliyeti eski kalıyor", metin: "Reçete maliyeti bir kez hesaplanıp bırakılıyor; son alış fiyatlarıyla güncellenmediği için kâr marjı fark edilmeden eriyor." },
@@ -78,9 +84,11 @@ export const SEKTORLER: Sektor[] = [
   {
     slug: "toptan-ticaret",
     ad: "Toptan ticaret",
+    h1: "Toptan ticaret ve stok takip programı",
+    okumalar: ["stok-takibi-nasil-yapilir", "erp-ve-muhasebe-programi-farki", "excelden-erpye-gecis"],
     ozet: "Çok depolu stok, müşteriye özel fiyat, vade ve risk takibi.",
-    metaBaslik: "Toptan Ticaret ve Dağıtım İçin ERP — Stok, Fiyat, Vade",
-    metaAciklama: "Toptancı ve distribütörler için çok depolu stok, müşteriye özel fiyatlar, vade ve risk takibi, alış fiyatı analizi.",
+    metaBaslik: "Toptan Ticaret Programı: Stok, Fiyat, Vade",
+    metaAciklama: "Toptancı ve distribütörler için toptan ticaret programı: çok depolu stok takibi, müşteriye özel fiyat, vade ve risk takibi, alış fiyatı analizi.",
     giris: "Toptan ticarette kâr, binlerce küçük karardan oluşur: hangi müşteriye hangi fiyat, hangi vade, ne kadar risk. Bu kararlar kişilerin hafızasında değil sistemde durmalıdır.",
     sorunlar: [
       { baslik: "Fiyat kişiye göre değişiyor", metin: "Müşteriye özel iskonto ve fiyatlar temsilcinin defterinde; aynı ürün iki müşteriye farklı kurallarla satılıyor." },
@@ -106,9 +114,11 @@ export const SEKTORLER: Sektor[] = [
   {
     slug: "perakende",
     ad: "Perakende",
+    h1: "Perakende stok ve tedarik programı",
+    okumalar: ["stok-takibi-nasil-yapilir", "excelden-erpye-gecis", "erp-ve-muhasebe-programi-farki"],
     ozet: "Mağaza ve depo stoku, ürün kartı düzeni, tedarik.",
-    metaBaslik: "Perakende İşletmeleri İçin Stok ve Tedarik Yönetimi",
-    metaAciklama: "Mağazalı perakende işletmeleri için ürün kartları, mağaza ve depo stoku, tedarik, ABC analizi ve fiyat değişimi takibi (arka ofis).",
+    metaBaslik: "Perakende Stok Takip ve Tedarik Programı",
+    metaAciklama: "Mağazalı perakende işletmeleri için stok takip programı: ürün kartları, mağaza ve depo stoku, tedarik, ABC analizi ve fiyat değişimi takibi (arka ofis).",
     giris: "Perakendede kasadaki satış hızlıdır; arka ofis yavaş kalırsa raf boşalır ya da depo şişer. Stok, tedarik ve fiyatın tek yerde görülmesi gerekir.",
     sorunlar: [
       { baslik: "Mağaza ve depo stoku senkron değil", metin: "Hangi mağazada ne kadar kaldığı gün sonunda bile kesin bilinmiyor." },
@@ -133,9 +143,11 @@ export const SEKTORLER: Sektor[] = [
   {
     slug: "insaat",
     ad: "İnşaat",
+    h1: "Şantiye ve inşaat yönetim programı",
+    okumalar: ["santiye-maliyeti-ve-hakedis-takibi", "stok-takibi-nasil-yapilir", "muhasebe-masasindan-erpye"],
     ozet: "Proje ve şantiye bazında maliyet, hakediş ve malzeme tüketimi.",
-    metaBaslik: "İnşaat ve Şantiye İçin ERP — Proje Maliyeti, Hakediş",
-    metaAciklama: "İnşaat firmaları için proje ve şantiye bazında maliyet, hakediş, malzeme tüketimi ve genel giderin projelere dağıtımı.",
+    metaBaslik: "Şantiye Yönetim Programı: Hakediş, Maliyet",
+    metaAciklama: "İnşaat firmaları için şantiye yönetim programı: proje bazında maliyet, hakediş takibi, malzeme tüketimi ve genel giderin projelere dağıtımı.",
     giris: "İnşaatta bir projenin kâr ettiği çoğu zaman proje bittikten aylar sonra anlaşılır. Malzeme, makine, yakıt, nakliye ve işçilik her gün şantiyede harcanır; maliyetin de o gün projeye yazılması gerekir.",
     sorunlar: [
       { baslik: "Maliyet projeye geç yazılıyor", metin: "Fatura merkeze geldiğinde hangi projeye ait olduğu belirsiz; maliyet ay sonunda dağıtılıyor." },
@@ -162,9 +174,11 @@ export const SEKTORLER: Sektor[] = [
   {
     slug: "hizmet-isletmeleri",
     ad: "Hizmet işletmeleri",
+    h1: "Hizmet işletmeleri için proje ve gider takip programı",
+    okumalar: ["muhasebe-masasindan-erpye", "erp-ve-muhasebe-programi-farki", "ozel-yazilim-ne-zaman-gerekir"],
     ozet: "Proje bazlı takip, hizmet faturası ve tekrar eden giderler.",
-    metaBaslik: "Hizmet İşletmeleri İçin Proje, Fatura ve Gider Takibi",
-    metaAciklama: "Danışmanlık, teknik servis ve hizmet firmaları için proje bazlı gelir-gider, hizmet faturası, tevkifat, tahsilat ve kârlılık takibi.",
+    metaBaslik: "Hizmet İşletmeleri İçin Proje Takip Programı",
+    metaAciklama: "Danışmanlık, teknik servis ve hizmet firmaları için proje takip programı: gelir-gider, hizmet faturası, tevkifat, tahsilat ve kârlılık takibi.",
     giris: "Hizmet işletmesinin stoku zamandır. Hangi müşteriye, hangi işte ne kadar emek harcandığı ve bunun faturaya dönüşüp dönüşmediği görülmezse, yoğun çalışan bir ekip kâr etmeden yorulur.",
     sorunlar: [
       { baslik: "Hangi iş kâr ediyor, belli değil", metin: "Gelir müşteriye, gider genel hesaba yazılıyor; iş bazında kâr görülemiyor." },

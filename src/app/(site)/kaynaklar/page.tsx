@@ -5,7 +5,7 @@ import { CtaBant } from "@/components/CtaBant";
 import { kategoriler, makaleler, tarihYaz } from "@/lib/kaynaklar";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Kaynak Merkezi", aciklama: "ERP, yazılım seçimi, veri aktarımı ve dijital süreçler üzerine sade, uygulanabilir rehberler ve yazılım sözlüğü.", yol: "/kaynaklar/" });
+export const metadata = sayfaMeta({ baslik: "ERP, Stok ve Maliyet Rehberleri", aciklama: "ERP seçimi, stok takibi, üretim maliyeti, hakediş ve veri aktarımı üzerine rakamlı örneklerle sade, uygulanabilir rehberler ve yazılım sözlüğü.", yol: "/kaynaklar/" });
 
 export default function Kaynaklar() {
   const liste = makaleler();

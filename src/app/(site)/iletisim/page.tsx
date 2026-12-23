@@ -6,7 +6,7 @@ import { SIRKET } from "@/lib/site";
 import { kurumsal } from "@/lib/icerik";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "İletişim", aciklama: "ADN Yazılım ile iletişime geçin: genel sorular, ürün ve hizmet bilgisi. Proje ve demo talepleri için ayrı formlar.", yol: "/iletisim/" });
+export const metadata = sayfaMeta({ baslik: "İletişim", aciklama: "ADN Yazılım telefon, WhatsApp ve e-posta bilgileri. ADN ERP, özel yazılım ve demo talepleriniz için bize yazın ya da arayın.", yol: "/iletisim/" });
 
 export default function Iletisim() {
   // Panelde (Ayarlar → Kurumsal) girilen bilgi koddakinin önüne geçer; alt bilgiyle aynı kural.

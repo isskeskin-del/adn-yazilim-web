@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE, SIRKET, mutlak } from "./site";
+import { KURUCU, SITE, SIRKET, mutlak } from "./site";
 import { kurumsal, medya, seoGenel, sistemSayfasi } from "./icerik";
 import type { SeoAlanlari } from "./icerik-tipleri";
 
@@ -53,6 +53,8 @@ export function sayfaMeta(kod: SayfaMeta): Metadata {
 // ---------- Yapılandırılmış veri (schema.org). Yalnız gerçek ve sayfa içeriğiyle uyumlu alanlar; puan/yorum YOK. ----------
 export const orgId = () => `${SITE.url}/#organizasyon`;
 
+export const kurucuLd = () => ({ "@type": "Person", "@id": `${SITE.url}/hakkimizda/#kurucu`, name: KURUCU.ad, jobTitle: KURUCU.unvan, url: mutlak("/hakkimizda/") });
+
 export function organizationLd() {
   const ld: Record<string, unknown> = {
     "@type": "Organization",
@@ -64,6 +66,7 @@ export function organizationLd() {
   };
   const ozelLogo = medya(kurumsal().logo);
   if (ozelLogo) ld.logo = { "@type": "ImageObject", url: mutlak(ozelLogo.url), ...(ozelLogo.genislik ? { width: ozelLogo.genislik } : {}) };
+  ld.founder = kurucuLd();
   if (SIRKET.unvan) ld.legalName = SIRKET.unvan;
   const k = kurumsal();
   if (k.eposta || SIRKET.eposta) ld.email = k.eposta || SIRKET.eposta;
@@ -111,7 +114,7 @@ export function articleLd(a: { baslik: string; aciklama: string; yol: string; ya
     datePublished: a.yayin,
     dateModified: a.guncelleme ?? a.yayin,
     inLanguage: "tr-TR",
-    author: a.yazar && a.yazar !== SITE.ad ? { "@type": "Person", name: a.yazar, url: mutlak("/hakkimizda/"), worksFor: { "@id": orgId() } } : { "@id": orgId() },
+    author: a.yazar === KURUCU.ad ? { ...kurucuLd(), worksFor: { "@id": orgId() } } : a.yazar && a.yazar !== SITE.ad ? { "@type": "Person", name: a.yazar, url: mutlak("/hakkimizda/"), worksFor: { "@id": orgId() } } : { "@id": orgId() },
     publisher: { "@id": orgId() },
     image: mutlak(a.gorsel ?? VARSAYILAN_OG),
     ...(a.kategori ? { articleSection: a.kategori } : {}),

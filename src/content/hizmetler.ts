@@ -36,7 +36,7 @@ export const HIZMETLER: Hizmet[] = [
     ad: "İşletmenize özel yazılım geliştirme",
     kisaAd: "Özel yazılım geliştirme",
     ozet: "Hazır paketlerin karşılamadığı iş süreçleri için, sahibi siz olduğunuz yazılım.",
-    metaBaslik: "Özel Yazılım Geliştirme — İşletmeye Özel Yazılım",
+    metaBaslik: "Özel Yazılım Geliştirme: İşletmeye Özel",
     metaAciklama: "Hazır yazılımın karşılamadığı süreçler için işletmenize özel yazılım: ihtiyaç analizi, ölçülebilir kapsam, test edilmiş teslim ve kaynak kod devri seçeneği.",
     giris:
       "Her işletmenin bir yerinde, hiçbir hazır programa sığmayan bir süreç vardır: kendine özgü bir fiyatlandırma kuralı, sahadan gelen bir veri akışı, ya da yıllardır Excel'de yaşayan bir hesap. Özel yazılım, bu süreci olduğu gibi yazılıma çevirmek içindir; süreci programa uydurmak için değil.",
@@ -110,7 +110,7 @@ export const HIZMETLER: Hizmet[] = [
     ad: "Masaüstü yazılım geliştirme",
     kisaAd: "Masaüstü yazılım",
     ozet: "Yoğun veri girişi, yerel donanım ve ağ kesintisine dayanıklılık gereken işler için Windows uygulamaları.",
-    metaBaslik: "Masaüstü Yazılım Geliştirme — Windows Uygulamaları",
+    metaBaslik: "Masaüstü Yazılım Geliştirme (Windows)",
     metaAciklama: "Yoğun veri girişi, yerel donanım bağlantısı ve kurum içi ağ için Windows masaüstü uygulamaları. Kanıtımız: masaüstünde çalışan kendi ERP ürünümüz ADN ERP.",
     giris:
       "Web her işin cevabı değildir. Günde yüzlerce fiş giren bir muhasebe ekibi, barkod okuyucu ve etiket yazıcıyla çalışan bir depo, internet kesildiğinde durmaması gereken bir üretim hattı için masaüstü uygulama hâlâ en hızlı ve en sağlam araçtır.",
@@ -176,8 +176,8 @@ export const HIZMETLER: Hizmet[] = [
     ad: "Web uygulaması geliştirme",
     kisaAd: "Web uygulaması",
     ozet: "Müşterinin, bayinin ya da sahadaki ekibin tarayıcıdan kullandığı, güvenli ve ölçeklenebilir uygulamalar.",
-    metaBaslik: "Web Uygulaması Geliştirme — Portal ve İş Uygulamaları",
-    metaAciklama: "Müşteri ve bayi portalları, saha formları ve iş akışı uygulamaları: güvenli kimlik doğrulama, yetki ayrımı, mevcut sistemlerle entegrasyon ve düşük işletme maliyeti.",
+    metaBaslik: "Web Uygulaması ve Portal Geliştirme",
+    metaAciklama: "Müşteri ve bayi portalları, saha formları ve iş akışı uygulamaları: güvenli giriş, yetki ayrımı ve mevcut sistemlerle entegrasyon.",
     giris:
       "Bir web uygulaması, şirket dışındaki insanların da sisteminize güvenle dokunabilmesini sağlar: siparişini takip eden müşteri, stok soran bayi, sahadan fotoğraflı rapor gönderen teknisyen. Doğru kurulduğunda, telefonla ve e-postayla yürüyen bir işi kendi kendine işleyen bir akışa çevirir.",
     sorun: {
@@ -246,7 +246,7 @@ export const HIZMETLER: Hizmet[] = [
     kisaAd: "Yazılım entegrasyonu",
     ozet: "Birbirini tanımayan programlarınızı, veriyi elle taşımaya gerek bırakmadan konuşturmak.",
     metaBaslik: "Yazılım Entegrasyonu ve API Entegrasyonu",
-    metaAciklama: "ERP, muhasebe, e-ticaret, banka ve sahadaki sistemleriniz arasında API, dosya ve veritabanı entegrasyonu: hata yönetimi, tekrar önleme ve izlenebilir veri akışı.",
+    metaAciklama: "ERP, muhasebe, e-ticaret, banka ve sahadaki sistemleriniz arasında API, dosya ve veritabanı entegrasyonu: hata yönetimi ve izlenebilir veri akışı.",
     giris:
       "Çoğu işletmede veri bir programdan diğerine bir insanın elleriyle taşınır: siparişler pazaryerinden indirilip yeniden girilir, banka hareketleri tek tek eşleştirilir. Entegrasyon bu taşımayı makineye bırakır; ama iyi bir entegrasyonun asıl işi, bir şeyler ters gittiğinde ne olacağını bilmektir.",
     sorun: {
@@ -316,8 +316,8 @@ export const HIZMETLER: Hizmet[] = [
     ad: "Veri aktarımı ve sistem geçişi",
     kisaAd: "Veri aktarımı",
     ozet: "Eski programdan ya da Excel'den yeni sisteme, açılış bakiyeleri tutarak ve mutabakatla geçiş.",
-    metaBaslik: "Veri Aktarımı — Eski Programdan ve Excel'den Geçiş",
-    metaAciklama: "Eski muhasebe/ERP programından ya da Excel'den yeni sisteme veri aktarımı: alan eşleştirme, veri temizliği, deneme aktarımı ve bakiye mutabakatı ile kontrollü geçiş.",
+    metaBaslik: "Veri Aktarımı: Eski Programdan ERP'ye Geçiş",
+    metaAciklama: "Eski muhasebe programından ya da Excel'den yeni sisteme veri aktarımı: alan eşleştirme, veri temizliği, deneme aktarımı ve bakiye mutabakatı.",
     giris:
       "Yeni bir sisteme geçişte en riskli gün, eski verinin taşındığı gündür. Cari bakiyeler tutmazsa, stok miktarları kayarsa, yeni sisteme olan güven ilk haftada kaybolur. Veri aktarımını bir 'kopyala-yapıştır' işi değil, ayrı bir proje olarak ele alıyoruz.",
     sorun: {
@@ -386,7 +386,7 @@ export const HIZMETLER: Hizmet[] = [
     ad: "İş süreçleri otomasyonu",
     kisaAd: "Süreç otomasyonu",
     ozet: "Onay zincirleri, tekrar eden hesaplar ve hatırlatmalar: insanın karar verdiği, makinenin yürüttüğü süreçler.",
-    metaBaslik: "İş Süreçleri Otomasyonu — Onay, Kural ve Uyarı Akışları",
+    metaBaslik: "İş Süreçleri Otomasyonu: Onay ve Uyarı",
     metaAciklama: "Tekrar eden işleri, onay zincirlerini ve kural tabanlı kontrolleri otomatikleştirme: insanın karar verdiği, sistemin yürüttüğü, her adımı kayıtlı süreçler.",
     giris:
       "Otomasyon insanı işten çıkarmak değil, insanı tekrar eden işten çıkarmaktır. Bir satın alma talebinin doğru kişiye gitmesi, vadesi yaklaşan alacağın hatırlatılması, limiti aşan bir indirimin onaya düşmesi: bunlar bir kez doğru tanımlanırsa her seferinde aynı doğrulukla yürür.",
@@ -517,7 +517,7 @@ export const HIZMETLER: Hizmet[] = [
     kisaAd: "Yapay zekâ çözümleri",
     ozet: "Belge okuma, sınıflandırma ve öneri gibi ölçülebilir işler için, verinizi koruyan yapay zekâ kullanımı.",
     metaBaslik: "İşletmeler İçin Yapay Zekâ Çözümleri",
-    metaAciklama: "Belge okuma, eşleştirme ve öneri gibi ölçülebilir işlerde yapay zekâ: yerel model seçeneği, veri paylaşım onayı, insan onayı ve sınırları açıkça belirtilmiş kullanım.",
+    metaAciklama: "Belge okuma, eşleştirme ve öneri gibi ölçülebilir işlerde yapay zekâ: yerel model seçeneği, insan onayı ve sınırları açıkça belirtilmiş kullanım.",
     giris:
       "Yapay zekâ, işletmede ancak ölçülebilir bir işi daha iyi yaptığında değer üretir: bir faturayı okumak, bir ürünü doğru kategoriye koymak, bir sohbetten doğru rapora ulaşmak. Bizim yaklaşımımız gösterişli bir sohbet penceresi değil, belirli bir işte ölçülmüş bir iyileşme aramaktır.",
     sorun: {

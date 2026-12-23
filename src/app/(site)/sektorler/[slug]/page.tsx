@@ -12,6 +12,7 @@ import { SEKTORLER, sektorBul } from "@/content/sektorler";
 import { HIZMETLER } from "@/content/hizmetler";
 import { GELISTIRILEN } from "@/content/erp";
 import { CTA } from "@/lib/site";
+import { OkumaListesi } from "@/components/OkumaListesi";
 import { sayfaMeta } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -29,7 +30,7 @@ export default async function SektorSayfasi({ params }: { params: Promise<{ slug
   return (
     <>
       <Kirinti ogeler={[{ ad: "Sektörler", yol: "/sektorler/" }, { ad: s.ad, yol }]} />
-      <SayfaBasi yol={yol} etiket="Sektör" baslik={s.ad} giris={<p>{s.giris}</p>} />
+      <SayfaBasi yol={yol} etiket={`Sektör: ${s.ad}`} baslik={s.h1} giris={<p>{s.giris}</p>} />
       <section className="kap bolum--siki" aria-labelledby="sorun-b">
         <h2 id="sorun-b" className="baslik-2 alt-bosluk-6">Sık karşılaştığımız sorunlar</h2>
         <div className="maddeler-iki">{s.sorunlar.map((x) => <div key={x.baslik}><h3>{x.baslik}</h3><p>{x.metin}</p></div>)}</div>
@@ -56,6 +57,7 @@ export default async function SektorSayfasi({ params }: { params: Promise<{ slug
         <h2 id="sss-b" className="baslik-2 alt-bosluk-6">Sık sorulan sorular</h2>
         <Sss sorular={s.sss} />
       </section>
+      <OkumaListesi sluglar={s.okumalar} />
       <CtaBant baslik={`${s.ad} akışınızı ADN ERP üzerinde görün.`} birincil={CTA.demo} ikincil={CTA.birincil} />
     </>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { KATALOG } from "./KatalogBandi";
 import { SIRKET, SITE } from "@/lib/site";
 import { kurumsal } from "@/lib/icerik";
 import { HIZMETLER } from "@/content/hizmetler";
@@ -27,6 +28,7 @@ export function AltBilgi() {
               <li><Link href="/urunler/adn-erp/">ADN ERP</Link></li>
               <li><Link href="/urunler/adn-erp/moduller/">Modüller</Link></li>
               <li><Link href="/urunler/adn-erp/sektorel-cozumler/">Sektörel çözümler</Link></li>
+              <li><a href={KATALOG.yol}>Ürün kataloğu (PDF)</a></li>
               <li><Link href="/fiyat-teklifi/">Fiyat ve teklif</Link></li>
               <li><Link href="/adn-erp-demo/">Demo talebi</Link></li>
             </ul>

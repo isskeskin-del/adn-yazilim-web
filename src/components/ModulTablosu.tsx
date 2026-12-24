@@ -14,7 +14,7 @@ export function ModulTablosu({ kodlar, paketSutunu = true }: { kodlar?: string[]
             <tr key={m.kod}>
               <th scope="row">{m.ad}</th>
               <td>{m.aciklama}{m.not ? <span className="tablo__not">{m.not}</span> : null}</td>
-              {paketSutunu ? <td className="tablo__paket">{m.paketler[0]}{m.paketler.length > 1 ? " ve üstü" : ""}</td> : null}
+              {paketSutunu ? <td className="tablo__paket">{m.paketler[0]}{m.paketler.length > 1 ? " ve üstü" : ""}{m.ekPaketler ? <span className="tablo__not">{m.ekPaketler.join(" ve ")} {m.ekPaketler.length > 1 ? "paketlerine" : "paketine"} eklenebilir</span> : null}</td> : null}
               <td><Durum kod={m.durum} /></td>
             </tr>
           ))}

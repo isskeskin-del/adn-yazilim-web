@@ -37,6 +37,8 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 
 - **Kodla etkinleştirme (L4, 2026-12-23) — CANLIDA, D1 0006 uygulandı:** `sunucu/etkinlestirme.ts`, `src/yonetim/etkinlestirme.tsx`, D1 `0006` (push'tan ÖNCE), uçlar `/api/erp/{etkinlestir,durum}` ve `/api/studyo/{iptaller,iptal-listesi}`, test `tests/sunucu/etkinlestirme.test.ts`. ERP tarafı `erp_app/licensing/etkinlestirme.py` (yeni ERP paketi gerekir). KVKK metnine bölüm eklendi.
 
+- **Ürün kataloğu + paket tablosu (2026-12-24):** PDF `public/belgeler/adn-erp-urun-katalogu.pdf`, bant `src/components/KatalogBandi.tsx` (ürün ve fiyat sayfası, alt bilgide bağlantı). Kaynak `D:\ADN\KATALOG_2026_12` (HAFİF sürüm); yenilenince aynı adla değiştir, kapak görselini ve bant bilgisini güncelle. Paketler ERP kataloğu sürüm 5 ile eşitlendi (Çek/Senet Başlangıç'ta, `ekPaketler` ayrıca alınabilen modüller); `tests/unit/paketler.test.ts` ayrışmayı yakalar.
+
 ## Bilinmesi gerekenler
 
 - **Kimlik = Seçenek A** (lacivert #0B1F44, mavi #0066FF, turkuaz #00B4DB, Montserrat, hap düğmeler). Kaynak: docs/BRAND_GUIDELINES.md §0. B arşivi public/brand/secenekler/b ve scripts/brand/arsiv (çalıştırma, birincil dosyaları ezer).

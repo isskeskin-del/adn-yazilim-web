@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Kirinti } from "@/components/Kirinti";
 import { SayfaBasi } from "@/components/SayfaBasi";
+import { KatalogBandi } from "@/components/KatalogBandi";
 import { Kosullar } from "@/components/LansmanBandi";
 import { Sss } from "@/components/Sss";
 import { TalepFormu } from "@/components/TalepFormu";
@@ -32,6 +33,7 @@ export default function FiyatTeklifi() {
         <div className="bolum-bas"><div><p className="etiket">Paketler</p><h2 id="paket-b" className="baslik-2">Size uygun paketi seçin.</h2></div><p>Kararsızsanız formda “Henüz emin değilim” deyin; iş akışınıza göre birlikte belirleriz. <Link href="/urunler/adn-erp/moduller/">Modül modül karşılaştırma</Link></p></div>
         <div className="paketler">{PAKETLER.map((p) => <div key={p}><h3>{p}</h3><p>{PAKET_ACIKLAMA[p]}</p><p className="kucuk">{MODULLER.filter((m) => m.paketler.includes(p)).length} modül</p></div>)}</div>
       </section>
+      <KatalogBandi />
       <section className="kap bolum--siki" id="teklif-formu" aria-labelledby="form-b">
         <h2 id="form-b" className="baslik-2 alt-bosluk-7">Fiyat teklifi isteyin</h2>
         <div className="form-duzen">

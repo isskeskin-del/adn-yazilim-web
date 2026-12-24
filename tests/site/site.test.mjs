@@ -174,3 +174,10 @@ test("koddaki her sistem sayfası derlenmiş ve dizine açıksa site haritasınd
     if (!noindex(fs.readFileSync(dosya, "utf8"))) assert.ok(harita.includes(`<loc>${SITE}${y}</loc>`), `site haritasında yok: ${y}`);
   }
 });
+
+test("ürün kataloğu yayında: PDF var, ürün ve fiyat sayfalarından bağlanır", () => {
+  const pdf = fs.readFileSync(path.join(OUT, "belgeler", "adn-erp-urun-katalogu.pdf"));
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  assert.ok(pdf.length < 25 * 1024 * 1024, "Cloudflare Pages dosya sınırı 25 MB");
+  for (const y of ["/urunler/adn-erp/", "/fiyat-teklifi/"]) assert.match(SAYFALAR.find((s) => s.yol === y).html, /href="\/belgeler\/adn-erp-urun-katalogu\.pdf"/, y);
+});

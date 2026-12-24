@@ -380,6 +380,8 @@ img, picture, svg, video { max-width: 100%; }
 
 .tablo__not { display: block; margin-top: var(--s-2); font-size: 0.86rem; color: var(--c-sis); }
 .tablo__paket { white-space: nowrap; }
+.tablo__paket .tablo__not { white-space: normal; max-width: 15rem; }
+@media (min-width: 901px) { .tablo tbody th { min-width: 11rem; } }
 .ozellik-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7) var(--s-6); border-top: 1px solid var(--c-cizgi); padding-top: var(--s-6); }
 .ozellik-izgara h3 { font-size: 1.1rem; margin-bottom: var(--s-2); }
 .ozellik-izgara p { color: var(--c-grafit); font-size: 0.98rem; }
@@ -463,3 +465,10 @@ a.ekran__cerceve:hover .ekran__buyut, a.ekran__cerceve:focus-visible .ekran__buy
 .kosullar li > p:last-child { color: var(--c-grafit); }
 .kosullar li:first-child > p:last-child { color: var(--c-koyu-ikincil); }
 @media (max-width: 900px) { .kosullar { grid-template-columns: 1fr; } }
+
+/* Ürün kataloğu bandı */
+.katalog-bandi { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(1.5rem, 1rem + 3vw, 5rem); align-items: center; }
+.katalog-bandi > * { min-width: 0; }
+.katalog-bandi__kapak { justify-self: center; display: block; }
+.katalog-bandi__kapak img { display: block; width: min(100%, 18rem); height: auto; margin-inline: auto; border-radius: 6px; box-shadow: 0 18px 44px rgb(11 31 68 / 0.22); }
+@media (max-width: 900px) { .katalog-bandi { grid-template-columns: 1fr; } .katalog-bandi__kapak { justify-self: start; } .katalog-bandi__kapak img { width: 12rem; } }

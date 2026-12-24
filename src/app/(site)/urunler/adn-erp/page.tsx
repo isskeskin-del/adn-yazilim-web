@@ -5,6 +5,7 @@ import { Ekran } from "@/components/Ekran";
 import { Sss } from "@/components/Sss";
 import { CtaBant } from "@/components/CtaBant";
 import { JsonLd } from "@/components/JsonLd";
+import { KatalogBandi } from "@/components/KatalogBandi";
 import { LansmanBandi } from "@/components/LansmanBandi";
 import { Satirlar } from "@/components/Satirlar";
 import { ERP_OZELLIKLER, ERP_SSS, MODULLER, PAKET_ACIKLAMA, type Paket } from "@/content/erp";
@@ -66,6 +67,8 @@ export default function AdnErp() {
         </div>
         <p className="ust-bosluk-5"><Link className="ok-baglanti" href="/urunler/adn-erp/moduller/">Modül modül karşılaştırma ve durumlar</Link></p>
       </section>
+
+      <KatalogBandi />
 
       <LansmanBandi />
 

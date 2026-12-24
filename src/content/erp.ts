@@ -1,9 +1,10 @@
-// ADN ERP modül kataloğu — KAYNAK: ERP kodu erp_app/licensing/katalog.py (PAKETLER) + modul_kayit (manifestler), 2026-12-22 okundu.
+// ADN ERP modül kataloğu — KAYNAK: ERP kodu erp_app/licensing/katalog.py (PAKETLER) + modul_kayit (manifestler), 2026-12-24 okundu (katalog sürümü 5); tests/unit/paketler.test.ts karşılaştırır.
+// ekPaketler: modül pakete dahil değildir ama ayrıca satın alınıp eklenebilir.
 // Sitede bir modül/özellik iddiası yalnız buradan gelir. Durum kodları: components/Durum.tsx.
 import type { DurumKodu } from "@/components/Durum";
 
 export type Paket = "Başlangıç" | "Profesyonel" | "Kurumsal";
-export type Modul = { kod: string; ad: string; kategori: string; aciklama: string; paketler: Paket[]; durum: DurumKodu; not?: string };
+export type Modul = { kod: string; ad: string; kategori: string; aciklama: string; paketler: Paket[]; ekPaketler?: Paket[]; durum: DurumKodu; not?: string };
 
 const B: Paket[] = ["Başlangıç", "Profesyonel", "Kurumsal"];
 const P: Paket[] = ["Profesyonel", "Kurumsal"];
@@ -15,7 +16,7 @@ export const MODULLER: Modul[] = [
   { kod: "BUTCE_YONETIMI", ad: "Bütçe Yönetimi", kategori: "Muhasebe", paketler: B, durum: "mevcut", aciklama: "Dönem bütçeleri ve gerçekleşen ile karşılaştırma." },
   { kod: "CARI", ad: "Cari Hesaplar", kategori: "Finans", paketler: B, durum: "mevcut", aciklama: "Müşteri ve tedarikçi kartları, cari hareketler, vade ve yaşlandırma." },
   { kod: "KASA_BANKA", ad: "Kasa ve Banka", kategori: "Finans", paketler: B, durum: "mevcut", aciklama: "Kasa ve banka hesapları, tahsilat-ödeme, banka hareket dosyaları ve krediler.", not: "Bankalarla canlı bağlantı yoktur; hareketler dosyayla alınır." },
-  { kod: "CEK_SENET", ad: "Çek ve Senet", kategori: "Finans", paketler: P, durum: "mevcut", aciklama: "Alınan ve verilen çek/senet takibi, portföy ve vade." },
+  { kod: "CEK_SENET", ad: "Çek ve Senet", kategori: "Finans", paketler: B, durum: "mevcut", aciklama: "Alınan ve verilen çek/senet takibi, portföy ve vade." },
   { kod: "STOK_YONETIMI", ad: "Stok Yönetimi", kategori: "Stok ve Depo", paketler: B, durum: "mevcut", aciklama: "Ürün kartları, stok hareketleri, ambar fişleri, sayım ve birim setleri." },
   { kod: "DEPO_YONETIMI", ad: "Depo Yönetimi", kategori: "Stok ve Depo", paketler: B, durum: "mevcut", aciklama: "Depo lokasyonları, depolar arası transfer, toplama, paketleme ve sevk hazırlığı." },
   { kod: "SATINALMA", ad: "Satın Alma", kategori: "Satın Alma", paketler: B, durum: "mevcut", aciklama: "Talep, teklif karşılaştırma, mal kabul ve alış fişleri." },
@@ -30,9 +31,9 @@ export const MODULLER: Modul[] = [
   { kod: "BORDRO", ad: "Bordro", kategori: "İnsan Kaynakları", paketler: P, durum: "mevcut", aciklama: "Bordro dönemleri, hesaplama, kazanç/kesinti ve ödeme listeleri.", not: "Mevzuat parametreleri dönemsel olarak güncellenmelidir; SGK/GİB'e doğrudan gönderim yoktur." },
   { kod: "PROJE_YONETIMI", ad: "Proje Yönetimi", kategori: "Proje ve Şantiye", paketler: P, durum: "mevcut", aciklama: "Proje bazlı iş ve maliyet takibi." },
   { kod: "LOJISTIK_SEVKIYAT", ad: "Lojistik ve Sevkiyat", kategori: "Lojistik", paketler: P, durum: "mevcut", aciklama: "Sevkiyat, filo ve nakliye takibi." },
-  { kod: "SANTIYE_YONETIMI", ad: "Şantiye Yönetimi", kategori: "Proje ve Şantiye", paketler: K, durum: "mevcut", aciklama: "Hakediş ve şantiye maliyeti." },
-  { kod: "E_DONUSUM", ad: "e-Dönüşüm", kategori: "Mevzuat", paketler: K, durum: "dis", aciklama: "e-Fatura, e-Arşiv, e-İrsaliye, e-Defter ve e-Beyanname belge kayıtları (UBL-TR) ve durum takibi.", not: "Canlı gönderim için yetkili bir özel entegratörle sözleşme ve kurulumda bağlantı doğrulaması gerekir." },
-  { kod: "YAPAY_ZEKA", ad: "Yapay Zekâ Asistanı", kategori: "Akıllı araçlar", paketler: K, durum: "mevcut", aciklama: "ERP verisi üzerinde, yetkiye göre filtrelenmiş araçlarla soru-cevap ve özet.", not: "Varsayılan yerel model (Ollama); bulut sağlayıcı yalnız firma onayıyla." },
+  { kod: "SANTIYE_YONETIMI", ad: "Şantiye Yönetimi", kategori: "Proje ve Şantiye", paketler: K, ekPaketler: ["Profesyonel"], durum: "mevcut", aciklama: "Hakediş ve şantiye maliyeti." },
+  { kod: "E_DONUSUM", ad: "e-Dönüşüm", kategori: "Mevzuat", paketler: K, ekPaketler: ["Başlangıç", "Profesyonel"], durum: "dis", aciklama: "e-Fatura, e-Arşiv, e-İrsaliye ve e-Beyanname belge kayıtları (UBL-TR) ve durum takibi; e-Defter hazırlık taslağı.", not: "Canlı gönderim için yetkili bir özel entegratörle sözleşme ve kurulumda bağlantı doğrulaması gerekir." },
+  { kod: "YAPAY_ZEKA", ad: "Yapay Zekâ Asistanı", kategori: "Akıllı araçlar", paketler: K, ekPaketler: ["Profesyonel"], durum: "mevcut", aciklama: "ERP verisi üzerinde, yetkiye göre filtrelenmiş araçlarla soru-cevap ve özet.", not: "Varsayılan yerel model (Ollama); bulut sağlayıcı yalnız firma onayıyla." },
   { kod: "AUTOPILOT", ad: "Autopilot", kategori: "Akıllı araçlar", paketler: K, durum: "mevcut", aciklama: "Kural tabanlı öneri ve aksiyonlar; geçmişiyle birlikte izlenir." },
   { kod: "DIGITAL_TWIN", ad: "Digital Twin", kategori: "Akıllı araçlar", paketler: K, durum: "mevcut", aciklama: "İşletme verisi üzerinde senaryo ve anlık görüntü (ne olur?) analizleri." },
 ];
@@ -47,8 +48,8 @@ export const GELISTIRILEN: { ad: string; aciklama: string }[] = [
 ];
 
 export const PAKET_ACIKLAMA: Record<Paket, string> = {
-  Başlangıç: "Muhasebe, cari, kasa-banka, stok, depo, satın alma, satış, raporlama, sabit kıymet ve bütçe: ticari işletmenin çekirdeği.",
-  Profesyonel: "Başlangıç'a ek olarak çek/senet, üretim, reçete, MRP, maliyet, kalite, insan kaynakları, bordro, proje ve lojistik.",
+  Başlangıç: "Muhasebe, cari, kasa-banka, çek/senet, stok, depo, satın alma, satış, raporlama, sabit kıymet ve bütçe: ticari işletmenin çekirdeği. e-Dönüşüm ayrıca eklenebilir.",
+  Profesyonel: "Başlangıç'a ek olarak üretim, reçete, MRP, maliyet, kalite, insan kaynakları, bordro, proje ve lojistik. Şantiye yönetimi, yapay zekâ asistanı ve e-Dönüşüm ayrıca eklenebilir.",
   Kurumsal: "Profesyonel'e ek olarak e-Dönüşüm, yapay zekâ asistanı, Autopilot, Digital Twin ve şantiye yönetimi.",
 };
 

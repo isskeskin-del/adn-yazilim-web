@@ -1,5 +1,5 @@
-// Ürün kataloğu (PDF). Dosya D:\\ADN\\KATALOG_2026_12_28 kaynağından üretilir; yenilenince aynı adla değiştirilir, sayfa ve boyut burada güncellenir.
-export const KATALOG = { yol: "/belgeler/adn-erp-urun-katalogu.pdf", sayfa: 36, boyut: "8 MB", surum: "Aralık 2026" } as const;
+// Ürün kataloğu (PDF). Dosya D:\\ADN\\KATALOG_2026_12_28 kaynağından üretilir; yenilenince aynı adla değiştirilir, sayfa, boyut ve ?s= tarihi (önbelleği aşar) burada güncellenir.
+export const KATALOG = { yol: "/belgeler/adn-erp-urun-katalogu.pdf?s=20261228", sayfa: 36, boyut: "8 MB", surum: "Aralık 2026" } as const;
 
 export function KatalogBandi() {
   return (

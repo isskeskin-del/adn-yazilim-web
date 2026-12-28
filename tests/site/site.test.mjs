@@ -179,5 +179,5 @@ test("ürün kataloğu yayında: PDF var, ürün ve fiyat sayfalarından bağlan
   const pdf = fs.readFileSync(path.join(OUT, "belgeler", "adn-erp-urun-katalogu.pdf"));
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
   assert.ok(pdf.length < 25 * 1024 * 1024, "Cloudflare Pages dosya sınırı 25 MB");
-  for (const y of ["/urunler/adn-erp/", "/fiyat-teklifi/"]) assert.match(SAYFALAR.find((s) => s.yol === y).html, /href="\/belgeler\/adn-erp-urun-katalogu\.pdf"/, y);
+  for (const y of ["/urunler/adn-erp/", "/fiyat-teklifi/"]) assert.match(SAYFALAR.find((s) => s.yol === y).html, /href="\/belgeler\/adn-erp-urun-katalogu\.pdf\?s=\d{8}"/, y);
 });

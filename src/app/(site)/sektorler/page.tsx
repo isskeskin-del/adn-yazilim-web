@@ -6,7 +6,7 @@ import { CtaBant } from "@/components/CtaBant";
 import { SEKTORLER } from "@/content/sektorler";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "Sektöre Göre ERP Programı Çözümleri", aciklama: "Üretim, gıda, toptan ticaret, perakende, inşaat ve hizmet işletmeleri için ERP programı: her sektörün sorunu, iş akışı ve kullandığı modüller.", yol: "/sektorler/" });
+export const metadata = sayfaMeta({ baslik: "Sektöre Göre ERP Programı Çözümleri", aciklama: "Üretim, gıda, toptan ticaret, perakende, inşaat, filo ve hizmet işletmeleri için ERP programı: her sektörün sorunu, iş akışı ve kullandığı modüller.", yol: "/sektorler/" });
 
 export default function Sektorler() {
   return (

@@ -13,7 +13,7 @@ export type Sektor = {
   sorunlar: { baslik: string; metin: string }[];
   akis: { ad: string; not: string }[];
   moduller: string[]; // erp.ts MODULLER.kod
-  gelistirilen?: string[]; // erp.ts GELISTIRILEN.ad
+  yetenekler?: string[]; // erp.ts ONE_CIKAN_YETENEKLER.ad
   hizmetler: string[];
   ekran: EkranAdi;
   sss: SoruCevap[];
@@ -43,7 +43,7 @@ export const SEKTORLER: Sektor[] = [
       { ad: "Maliyet kapanışı", not: "Gerçek birim maliyet, muhasebe kaydı" },
     ],
     moduller: ["RECETE_BOM", "MRP_PLANLAMA", "URETIM_YONETIMI", "MALIYET_MUHASEBESI", "KALITE_KONTROL", "STOK_YONETIMI", "SATINALMA"],
-    gelistirilen: ["Akıllı üretim ve ölçü motoru"],
+    yetenekler: ["Reçete Stüdyosu", "Sektöre göre üretim ekranları"],
     hizmetler: ["ozel-yazilim-gelistirme", "is-surecleri-otomasyonu", "veri-analitigi"],
     ekran: "stok",
     sss: [
@@ -73,9 +73,9 @@ export const SEKTORLER: Sektor[] = [
       { ad: "Maliyet ve fiyat analizi", not: "Porsiyon maliyeti, fiyat endeksi" },
     ],
     moduller: ["RECETE_BOM", "STOK_YONETIMI", "SATINALMA", "URETIM_YONETIMI", "MALIYET_MUHASEBESI", "RAPORLAMA_ANALITIK"],
-    gelistirilen: ["Akıllı üretim ve ölçü motoru"],
+    yetenekler: ["Reçete Stüdyosu", "Sektöre göre üretim ekranları"],
     hizmetler: ["veri-analitigi", "yapay-zeka-cozumleri", "veri-aktarimi"],
-    ekran: "fiyat-analizi",
+    ekran: "parti-emirleri",
     sss: [
       { soru: "Lot ve son kullanma tarihi takibi var mı?", cevap: "Fiş satırlarında lot/seri bilgisi tutulabilir. Son kullanma tarihine göre uyarı ve raporlama ihtiyacınızı sizin ürün ve akışınız üzerinden demo görüşmesinde gösteririz; karşılanmayan bir kısım varsa açıkça söyleriz." },
       { soru: "Toplu yemek (catering) işletmeleri için uygun mu?", cevap: "Reçete, porsiyon ve maliyet tarafı uygundur; insan kaynakları modülünde toplu yemek iş gücü planlamasına yönelik kayıtlar da bulunur." },
@@ -108,7 +108,7 @@ export const SEKTORLER: Sektor[] = [
     ekran: "vade-takibi",
     sss: [
       { soru: "Pazaryeri ya da B2B portal bağlantısı var mı?", cevap: "Hazır bir pazaryeri bağlantısı yoktur. ADN ERP'nin yerel API'si ve imzalı webhook altyapısı üzerinden, ihtiyacınıza özel bir entegrasyon projesiyle kurulabilir." },
-      { soru: "Satış temsilcisi bazında rapor alınabilir mi?", cevap: "Satışlar temsilciye bağlanabilir ve temsilci bazında raporlanabilir. Temsilci kartı ve analiz ekranlarının genişletilmiş hâli yayına hazırlanıyor." },
+      { soru: "Satış temsilcisi bazında rapor alınabilir mi?", cevap: "Satışlar temsilciye bağlanabilir ve temsilci bazında raporlanabilir. Temsilci analizinde satış, hedef ve önceki döneme göre değişim birlikte görülür." },
     ],
   },
   {
@@ -163,12 +163,43 @@ export const SEKTORLER: Sektor[] = [
       { ad: "Proje sonucu", not: "Kârlılık, nakit akışı" },
     ],
     moduller: ["PROJE_YONETIMI", "SANTIYE_YONETIMI", "STOK_YONETIMI", "SATINALMA", "GENEL_MUHASEBE", "INSAN_KAYNAKLARI"],
-    gelistirilen: ["Şantiye operasyonları"],
+    yetenekler: ["Filo ve Makine Yönetimi"],
     hizmetler: ["veri-aktarimi", "is-surecleri-otomasyonu", "ozel-yazilim-gelistirme"],
     ekran: "nakit-akisi",
     sss: [
-      { soru: "Şantiye şefleri sistemi kullanabilir mi?", cevap: "Rol ve yetki yapısıyla şantiye ekibine yalnız ilgili ekranlar açılabilir. Şantiye operasyonlarına yönelik genişletilmiş ekranlar ve roller yayına hazırlanıyor." },
+      { soru: "Şantiye şefleri sistemi kullanabilir mi?", cevap: "Rol ve yetki yapısıyla şantiye ekibine yalnız ilgili ekranlar açılabilir. Şantiye Şefi ve İnşaat Mühendisi rolleri hazır gelir; şantiye günlüğü, puantaj, yakıt ve nakliye kayıtları bu ekranlardan tutulur." },
       { soru: "Kamu ihale hakediş formatları destekleniyor mu?", cevap: "Hakediş kaydı ve takibi vardır. Belirli bir resmî formatta çıktı ihtiyacınızı örnek belgeyle birlikte değerlendirmemiz gerekir; mevcut çıktı karşılamıyorsa bunu açıkça söyleriz." },
+    ],
+  },
+  {
+    slug: "filo-is-makinesi",
+    ad: "Filo ve iş makinesi",
+    h1: "Filo ve iş makinesi takip programı",
+    okumalar: ["santiye-maliyeti-ve-hakedis-takibi", "muhasebe-masasindan-erpye"],
+    ozet: "Yakıt, bakım, puantaj ve kira: her aracın ve makinenin kazancı ayrı ayrı.",
+    metaBaslik: "Filo ve İş Makinesi Takip Programı: Yakıt",
+    metaAciklama: "Araç ve iş makineleri için takip programı: yakıt incelemesi, bakım ve arıza, evrak takvimi, puantaj, kira hakedişi ve makine bazında kârlılık.",
+    giris: "Bir makinenin çok çalışması, kazandırdığı anlamına gelmez. Yakıtı, tamiri, bekleme saati ve faturaya dönmeyen çalışması aynı yerde görünmediğinde zarar eden makine kendini belli etmez.",
+    sorunlar: [
+      { baslik: "Yakıt fişi var, sorusu yok", metin: "Aynı gün iki kez dolan ya da araç hiç hareket etmemişken yapılan dolum, fişler tek tek bakılmadıkça fark edilmiyor." },
+      { baslik: "Hangi makine kazandırıyor bilinmiyor", metin: "Kira geliri faturada, yakıt ve tamir gideri başka dosyada; makine başına kâr hiçbir yerde yazmıyor." },
+      { baslik: "Çalışma faturaya dönmüyor", metin: "Sahada tutulan saat ile kesilen fatura karşılaştırılmadığı için faturalanmamış çalışma gözden kaçıyor." },
+      { baslik: "Muayene ve sigorta son gün hatırlanıyor", metin: "Evrak tarihleri ajandada ya da birinin aklında; süresi geçen belge ancak sorun çıkınca görülüyor." },
+    ],
+    akis: [
+      { ad: "Varlık kartı", not: "Araç, makine, zimmet, evrak" },
+      { ad: "Yakıt ve bakım", not: "Dolum, sayaç, iş emri, parça" },
+      { ad: "Puantaj", not: "Çalışma, bekleme, arıza saati" },
+      { ad: "Hakediş", not: "Kira sözleşmesi, taslak fatura" },
+      { ad: "Kârlılık", not: "Makine başına gelir, gider, kâr" },
+    ],
+    moduller: ["FILO_YONETIMI", "LOJISTIK_SEVKIYAT", "SANTIYE_YONETIMI", "PROJE_YONETIMI", "STOK_YONETIMI", "SATIS_FATURALAMA", "GENEL_MUHASEBE"],
+    yetenekler: ["Filo ve Makine Yönetimi"],
+    hizmetler: ["veri-aktarimi", "is-surecleri-otomasyonu", "ozel-yazilim-gelistirme"],
+    ekran: "filo-yakit",
+    sss: [
+      { soru: "Araç takip cihazımızla çalışır mı?", cevap: "Takip firmanızın günlük raporu Excel ya da CSV dosyasıyla alınabilir; firma uygun bir web servisi veriyorsa bağlantı kurulabilir. Cihazınızın verdiği rapora demo öncesinde birlikte bakarız. Konum ve güzergâh saklanmaz." },
+      { soru: "Şüpheli dolumda program ne yapar?", cevap: "Dolumu listeler ve nedenini yazar; kimseyi suçlamaz, kaydı silmez. Kararı yetkili kişi not yazarak verir." },
     ],
   },
   {

@@ -60,7 +60,7 @@ export default function AnaSayfa() {
             {gorsel ? (
               // eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarım
               <img src={gorsel.url} alt={gorsel.alt} width={gorsel.genislik} height={gorsel.yukseklik} fetchPriority="high" style={{ width: "100%", height: "auto" }} />
-            ) : <Ekran ad="karlilik" oncelikli boyutlar="(max-width: 900px) 100vw, 75vw" aciklama="ADN ERP — Yönetici Özeti: seçtiğiniz dönemin cirosu, maliyeti ve satın alması" />}
+            ) : <Ekran ad="genel-bakis" oncelikli boyutlar="(max-width: 900px) 100vw, 75vw" aciklama="ADN ERP — Genel Bakış: para durumu, bugün yapılacaklar ve önümüzdeki 8 haftanın nakdi" />}
           </div>
         </div>
       </section>
@@ -71,10 +71,10 @@ export default function AnaSayfa() {
             <div>
               <p className="etiket">01 — Amiral gemisi ürün</p>
               <h2 id="erp-baslik" className="baslik-2">{a.urunBaslik || "ADN ERP: işletmenin tamamı, tek veritabanında."}</h2>
-              <p className="giris ust-bosluk-5">{a.urunAciklama || "Cari, kasa-banka, muhasebe, stok, satın alma, satış, üretim, proje ve şantiye, insan kaynakları. Her firma verisi veritabanı düzeyinde ayrılır; her işlem kim, ne zaman, ne yaptı diye kayıt altındadır."}</p>
+              <p className="giris ust-bosluk-5">{a.urunAciklama || "Cari, kasa-banka, muhasebe, stok, satın alma, satış, üretim, proje ve şantiye, işe alımdan bordroya insan kaynakları. Her firma verisi veritabanı düzeyinde ayrılır; her işlem kim, ne zaman, ne yaptı diye kayıt altındadır."}</p>
               <div className="rakamlar">
-                <div><strong>25</strong><span>lisanslanabilir modül</span></div>
-                <div><strong>7</strong><span>hazır rol, işlem bazlı yetki</span></div>
+                <div><strong>26</strong><span>lisanslanabilir modül</span></div>
+                <div><strong>10</strong><span>hazır rol, işlem bazlı yetki</span></div>
                 <div><strong>3</strong><span>paket: Başlangıç, Profesyonel, Kurumsal</span></div>
               </div>
               <div className="dugmeler ust-bosluk-6">

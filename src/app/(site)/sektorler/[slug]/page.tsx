@@ -10,7 +10,7 @@ import { Durum } from "@/components/Durum";
 import { CtaBant } from "@/components/CtaBant";
 import { SEKTORLER, sektorBul } from "@/content/sektorler";
 import { HIZMETLER } from "@/content/hizmetler";
-import { GELISTIRILEN } from "@/content/erp";
+import { ONE_CIKAN_YETENEKLER } from "@/content/erp";
 import { CTA } from "@/lib/site";
 import { SektorGorseli } from "@/components/SektorGorseli";
 import { OkumaListesi } from "@/components/OkumaListesi";
@@ -27,7 +27,7 @@ export default async function SektorSayfasi({ params }: { params: Promise<{ slug
   const s = sektorBul((await params).slug);
   if (!s) notFound();
   const yol = `/sektorler/${s.slug}/`;
-  const gel = GELISTIRILEN.filter((g) => s.gelistirilen?.includes(g.ad));
+  const gel = ONE_CIKAN_YETENEKLER.filter((g) => s.yetenekler?.includes(g.ad));
   return (
     <>
       <Kirinti ogeler={[{ ad: "Sektörler", yol: "/sektorler/" }, { ad: s.ad, yol }]} />
@@ -47,7 +47,7 @@ export default async function SektorSayfasi({ params }: { params: Promise<{ slug
         <div className="bolum-bas"><div><p className="etiket">ADN ERP</p><h2 id="modul-b" className="baslik-2">Bu akışı karşılayan modüller</h2></div><p>Durum etiketleri ürünün kendi kataloğundan gelir. Tüm liste: <Link href="/urunler/adn-erp/moduller/">modüller sayfası</Link>.</p></div>
         <ModulTablosu kodlar={s.moduller} />
         {gel.length ? (
-          <ul className="satirlar ust-bosluk-6">{gel.map((g) => <li key={g.ad} style={{ padding: "1rem 0", display: "grid", gap: ".4rem" }}><span><strong>{g.ad}</strong> <Durum kod="gelistirildi" /></span><span className="kucuk">{g.aciklama}</span></li>)}</ul>
+          <ul className="satirlar ust-bosluk-6">{gel.map((g) => <li key={g.ad} style={{ padding: "1rem 0", display: "grid", gap: ".4rem" }}><span><strong>{g.ad}</strong> <Durum kod="mevcut" /></span><span className="kucuk">{g.aciklama}</span></li>)}</ul>
         ) : null}
       </section>
       <section className="kap bolum--siki" aria-labelledby="hizmet-b">

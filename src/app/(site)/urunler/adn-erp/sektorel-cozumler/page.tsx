@@ -7,7 +7,7 @@ import { MODULLER } from "@/content/erp";
 import { CTA } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 
-export const metadata = sayfaMeta({ baslik: "ADN ERP Sektörel Çözümler", aciklama: "ADN ERP'nin üretim, gıda, toptan ticaret, perakende, inşaat ve hizmet işletmelerinde hangi modüllerle kullanıldığı.", yol: "/urunler/adn-erp/sektorel-cozumler/" });
+export const metadata = sayfaMeta({ baslik: "ADN ERP Sektörel Çözümler", aciklama: "ADN ERP'nin üretim, gıda, toptan ticaret, perakende, inşaat, filo ve hizmet işletmelerinde hangi modüllerle kullanıldığı.", yol: "/urunler/adn-erp/sektorel-cozumler/" });
 
 export default function SektorelCozumler() {
   return (

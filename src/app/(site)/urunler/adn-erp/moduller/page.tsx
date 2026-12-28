@@ -1,15 +1,16 @@
 import { Kirinti } from "@/components/Kirinti";
 import { SayfaBasi } from "@/components/SayfaBasi";
 import { DurumAciklama, Durum } from "@/components/Durum";
+import { Ekran } from "@/components/Ekran";
 import { ModulTablosu } from "@/components/ModulTablosu";
 import { CtaBant } from "@/components/CtaBant";
-import { GELISTIRILEN, MODULLER } from "@/content/erp";
+import { ONE_CIKAN_YETENEKLER, MODULLER } from "@/content/erp";
 import { CTA } from "@/lib/site";
 import { sayfaMeta } from "@/lib/seo";
 
 export const metadata = sayfaMeta({
   baslik: "ERP Modülleri: Stok, Muhasebe, Üretim, Satış",
-  aciklama: "ADN ERP'nin 25 lisanslanabilir modülü: ne yaptıkları, hangi pakette oldukları ve durumları (mevcut, geliştirildi, planlı, dış entegrasyon gerekir).",
+  aciklama: "ADN ERP'nin 26 lisanslanabilir modülü: ne yaptıkları, hangi pakette oldukları ve durumları (mevcut, planlı, dış entegrasyon gerekir).",
   yol: "/urunler/adn-erp/moduller/",
 });
 
@@ -31,10 +32,17 @@ export default function Moduller() {
         </section>
       ))}
       <section className="kap bolum" aria-labelledby="gel-b">
-        <h2 id="gel-b" className="baslik-2 alt-bosluk-5">Geliştirildi, yayına hazırlanıyor</h2>
-        <p className="metin alt-bosluk-6">Aşağıdaki yetenekler geliştirildi ve testleri geçti; güncel sürüm paketine ve kurulumlara henüz alınmadı. Demo görüşmesinde durumunu ve tarihini birlikte konuşuruz.</p>
-        <div className="tablo-kap"><table className="tablo"><thead><tr><th scope="col">Yetenek</th><th scope="col">Kapsam</th><th scope="col">Durum</th></tr></thead>
-          <tbody>{GELISTIRILEN.map((g) => <tr key={g.ad}><th scope="row">{g.ad}</th><td>{g.aciklama}</td><td><Durum kod="gelistirildi" /></td></tr>)}</tbody></table></div>
+        {ONE_CIKAN_YETENEKLER.length ? <>
+          <h2 id="gel-b" className="baslik-2 alt-bosluk-5">Modüllerin içinde öne çıkanlar</h2>
+          <p className="metin alt-bosluk-6">Filo ve Makine Yönetimi ayrı bir modüldür: Kurumsal pakete dahildir, Profesyonel pakete eklenebilir. Diğerleri ilgili modüllerin içinde gelir, ayrı lisans istemez. Demo görüşmesinde kendi işinizden bir örnekle gösterebiliriz.</p>
+          <div className="tablo-kap"><table className="tablo"><thead><tr><th scope="col">Yetenek</th><th scope="col">Kapsam</th><th scope="col">Durum</th></tr></thead>
+            <tbody>{ONE_CIKAN_YETENEKLER.map((g) => <tr key={g.ad}><th scope="row">{g.ad}</th><td>{g.aciklama}</td><td><Durum kod="mevcut" /></td></tr>)}</tbody></table></div>
+          <div className="ekran-satirlari ust-bosluk-7">
+            <div><div><h3 className="baslik-3">Reçete Stüdyosu</h3><p>Malzeme, miktar ve fire değiştikçe birim maliyet aynı anda yenilenir.</p></div><Ekran ad="recete-studyosu" /></div>
+            <div><div><h3 className="baslik-3">Sektöre göre üretim</h3><p>Gıda firmasında üretim emrinin adı “parti emri” olur; işinize uymayan sekmeler görünmez.</p></div><Ekran ad="parti-emirleri" /></div>
+            <div><div><h3 className="baslik-3">Tebligat Takip Merkezi</h3><p>Hangi tebligatın son günü ne zaman, kaç gün kaldı: tek listede.</p></div><Ekran ad="tebligat" /></div>
+          </div>
+        </> : <h2 id="gel-b" className="baslik-2 alt-bosluk-5">Bugün üründe olmayanlar</h2>}
         <p className="kucuk ust-bosluk-6">Ürün içinde bulunmayanlar: bankalarla canlı bağlantı, ödeme sağlayıcı bağlantısı, kasa (POS) yazılımı, mobil uygulama. Bunlar ihtiyaç hâlinde ayrı entegrasyon projesi olarak değerlendirilir.</p>
       </section>
       <CtaBant baslik="Hangi modüllere ihtiyacınız olduğunu birlikte çıkaralım." birincil={CTA.demo} ikincil={{ ad: "ADN ERP genel bakış", yol: "/urunler/adn-erp/" }} />

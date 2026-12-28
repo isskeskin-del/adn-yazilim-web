@@ -9,7 +9,7 @@ const HIZMET = [
   ["yazilim-entegrasyonu", "Yazılım entegrasyonu"], ["veri-aktarimi", "Veri aktarımı"], ["is-surecleri-otomasyonu", "İş süreçleri otomasyonu"],
   ["veri-analitigi", "Veri analitiği"], ["yapay-zeka-cozumleri", "Yapay zekâ çözümleri"],
 ] as const;
-const SEKTOR = [["uretim", "Üretim"], ["gida-uretim", "Gıda üretimi"], ["toptan-ticaret", "Toptan ticaret"], ["perakende", "Perakende"], ["insaat", "İnşaat"], ["hizmet-isletmeleri", "Hizmet işletmeleri"]] as const;
+const SEKTOR = [["uretim", "Üretim"], ["gida-uretim", "Gıda üretimi"], ["toptan-ticaret", "Toptan ticaret"], ["perakende", "Perakende"], ["insaat", "İnşaat"], ["filo-is-makinesi", "Filo ve iş makinesi"], ["hizmet-isletmeleri", "Hizmet işletmeleri"]] as const;
 
 export const SISTEM_SAYFALARI: SistemSayfasi[] = [
   { yol: "/", baslik: "Ana sayfa" },

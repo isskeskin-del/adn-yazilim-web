@@ -15,16 +15,18 @@ import { ldGrafi, sayfaMeta, softwareLd } from "@/lib/seo";
 
 export const metadata = sayfaMeta({
   baslik: "ADN ERP — Çok Firmalı, Modüler ERP Programı",
-  aciklama: "ADN ERP; muhasebe, cari, stok, satış, üretim, maliyet, şantiye ve insan kaynaklarını tek veritabanında toplayan çok firmalı, modüler ERP programıdır.",
+  aciklama: "ADN ERP; muhasebe, cari, stok, satış, üretim, maliyet, şantiye, işe alım ve bordroyu tek veritabanında toplayan çok firmalı, modüler ERP programıdır.",
   yol: "/urunler/adn-erp/",
 });
 
 const PAKETLER: Paket[] = ["Başlangıç", "Profesyonel", "Kurumsal"];
 const EKRANLAR = [
-  { ad: "muhasebe", baslik: "Muhasebe", metin: "Her satış, alış ve tahsilat kendi fişini üretir; borç ve alacağın eşitliği listede görünür." },
-  { ad: "cari", baslik: "Cari hesaplar", metin: "Müşteri bazında borç, alacak ve güncel bakiye, altında toplamıyla." },
-  { ad: "satin-alma", baslik: "Satın alma", metin: "Alış faturaları; vade, KDV, genel toplam ve onay durumuyla tek listede." },
+  { ad: "muhasebe", baslik: "Muhasebe", metin: "Satış, alış, tahsilat ve üretim kendi fişini üretir; borç ve alacağın eşitliği listede görünür." },
   { ad: "nakit-akisi", baslik: "Nakit akışı", metin: "Açık kalemlerin vadesinden 13 haftalık tahmin: hangi hafta ne girer, ne çıkar, elde ne kalır." },
+  { ad: "uretim", baslik: "Üretim", metin: "Üretim emrinin planı, gerçekleşeni ve birim maliyeti; altında hangi malzemeden ne kadar tüketildiği." },
+  { ad: "ise-alim", baslik: "İşe alım", metin: "Başvurudan teklife kadar her aday bir panoda. Değerlendirme puanı ve bekleme günü kartın üstünde." },
+  { ad: "sgk-tesvik", baslik: "SGK teşvikleri", metin: "Çalışan bazında uygun teşvikler, eksik bilgiler ve kalan ay; neden uygun olmadığı da yazar." },
+  { ad: "satin-alma", baslik: "Satın alma", metin: "Alış faturaları; vade, KDV, genel toplam ve onay durumuyla tek listede." },
 ] as const;
 
 export default function AdnErp() {
@@ -33,14 +35,14 @@ export default function AdnErp() {
       <Kirinti ogeler={[{ ad: "Ürünler", yol: "/urunler/" }, { ad: "ADN ERP", yol: "/urunler/adn-erp/" }]} />
       <SayfaBasi yol="/urunler/adn-erp/" etiket="Ürün" baslik="ADN ERP: işletmenin tamamı, tek veritabanında."
         giris={<p>Türkiye’deki işletmeler için geliştirilmiş, Windows üzerinde çalışan, çok firmalı ve modüler bir ERP. İhtiyacınız olan modülleri açarsınız; veriniz sizin sunucunuzda kalır.</p>}
-        yan={<><p><strong>Platform:</strong> Windows masaüstü</p><p><strong>Veritabanı:</strong> PostgreSQL (sizin sunucunuzda)</p><p><strong>Modül:</strong> 25 lisanslanabilir</p></>}>
+        yan={<><p><strong>Platform:</strong> Windows masaüstü</p><p><strong>Veritabanı:</strong> PostgreSQL (sizin sunucunuzda)</p><p><strong>Modül:</strong> 26 lisanslanabilir</p></>}>
         <div className="dugmeler kap ust-bosluk-6" style={{ paddingInline: 0 }}>
           <Link className="dugme" href={CTA.demo.yol}>{CTA.demo.ad}</Link>
           <Link className="dugme dugme--ikincil dugme--oksuz" href="/urunler/adn-erp/moduller/">Tüm modüller</Link>
         </div>
       </SayfaBasi>
 
-      <section className="kap" aria-label="Genel bakış ekranı"><Ekran ad="genel-bakis" oncelikli boyutlar="(max-width: 900px) 100vw, 1200px" aciklama="Genel Bakış: kasa/banka, alacak, borç, stok değeri, satış ve bildirimler" /></section>
+      <section className="kap" aria-label="Genel bakış ekranı"><Ekran ad="genel-bakis" oncelikli boyutlar="(max-width: 900px) 100vw, 1200px" aciklama="Genel Bakış: para durumu, bugün yapılacaklar ve önümüzdeki 8 haftanın nakdi" /></section>
 
       <section className="bolum kap" aria-labelledby="temel-b">
         <div className="bolum-bas"><div><p className="etiket">01 — Temel</p><h2 id="temel-b" className="baslik-2">Görünmeyen yerde sağlam.</h2></div><p>Bir ERP’nin değeri ekranlarından önce verisinin doğruluğundadır. Aşağıdakiler ürünün bugünkü sürümünde vardır.</p></div>

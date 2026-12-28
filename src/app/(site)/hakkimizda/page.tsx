@@ -22,7 +22,7 @@ export default function Hakkimizda() {
           <p>ADN Yazılım bu birikimin sonucu: yazılımı kullanan tarafın sorununu bilen birinin kurduğu bir yazılım firması.{kurucuYazisi ? <> Bu yıllardan çıkan dersleri <Link href={kurucuYazisi}>Muhasebe masasından ERP’ye</Link> yazısında topladık.</> : null}</p>
           <h2>Neden bir ERP ile başladık?</h2>
           <p>Bir işletmenin yazılımında en zor yerler muhasebe, stok ve maliyettir: kuruşun tutması, bir düzeltmenin geçmişi bozmaması, iki kullanıcının aynı anda aynı kaydı değiştirmemesi. Bu zorlukları başkasının projesinde değil, kendi ürünümüzde, kendi sorumluluğumuzla çözdük.</p>
-          <p>Bugün ADN ERP; muhasebe, finans, stok, satın alma, satış, üretim, maliyet, proje-şantiye ve insan kaynakları alanlarında 25 lisanslanabilir modülden oluşuyor ve binlerce otomatik testle korunuyor.</p>
+          <p>Bugün ADN ERP; muhasebe, finans, stok, satın alma, satış, üretim, maliyet, proje-şantiye ve insan kaynakları alanlarında 26 lisanslanabilir modülden oluşuyor ve binlerce otomatik testle korunuyor.</p>
           <h2>Neye inanıyoruz?</h2>
           <ul>
             <li><strong>Süreç önce gelir.</strong> Kod, yazılı hâle gelmiş bir kuralın sonucudur.</li>

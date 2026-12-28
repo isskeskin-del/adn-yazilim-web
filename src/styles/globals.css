@@ -187,14 +187,11 @@ a:hover { text-decoration-thickness: 2px; }
 .durum { display: inline-flex; align-items: center; gap: 0.45em; font-family: var(--f-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .durum::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; }
 .durum--mevcut { color: var(--c-basari); }
-.durum--gelistirildi { color: var(--c-sinyal-metin); }
-.durum--gelistirildi::before { background: transparent; border: 2px solid currentColor; }
 .durum--planli { color: var(--c-sis); }
 .durum--planli::before { background: transparent; border: 1.5px dashed currentColor; }
 .durum--dis { color: var(--c-uyari); }
 .durum--dis::before { border-radius: 1px; }
 .koyu .durum--mevcut { color: #8fd19a; }
-.koyu .durum--gelistirildi { color: var(--c-sinyal-acik); }
 .koyu .durum--planli { color: var(--c-koyu-ikincil); }
 .koyu .durum--dis { color: #e8b660; }
 

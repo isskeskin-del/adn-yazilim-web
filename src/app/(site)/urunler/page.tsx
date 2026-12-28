@@ -18,7 +18,7 @@ export default function Urunler() {
           <div>
             <p className="etiket">Amiral gemisi</p>
             <h2 id="erp-b" className="baslik-2">ADN ERP</h2>
-            <p className="giris ust-bosluk-5">Muhasebeden üretime, şantiyeden insan kaynaklarına 25 lisanslanabilir modül; her firmanın verisi veritabanı düzeyinde ayrılır.</p>
+            <p className="giris ust-bosluk-5">Muhasebeden üretime, şantiyeden insan kaynaklarına 26 lisanslanabilir modül; her firmanın verisi veritabanı düzeyinde ayrılır.</p>
             <div className="ust-bosluk-6">
               <Satirlar ogeler={[
                 { ad: "Ürüne genel bakış", yol: "/urunler/adn-erp/" },

@@ -12,6 +12,7 @@ export const LISANS_MODULLERI: Record<string, LisansModulu> = {
   DEPO_YONETIMI: { ad: "Depo Yönetimi", bagimli: ["STOK_YONETIMI"], birlikte: [] },
   DIGITAL_TWIN: { ad: "Digital Twin", bagimli: [], birlikte: [] },
   E_DONUSUM: { ad: "E-Dönüşüm (e-Fatura/e-Arşiv/e-İrsaliye/e-Defter)", bagimli: [], birlikte: [] },
+  FILO_YONETIMI: { ad: "Filo ve Makine", bagimli: [], birlikte: [] },
   GENEL_MUHASEBE: { ad: "Genel Muhasebe", bagimli: [], birlikte: [] },
   INSAN_KAYNAKLARI: { ad: "İnsan Kaynakları", bagimli: [], birlikte: [] },
   KALITE_KONTROL: { ad: "Kalite Kontrol", bagimli: ["URETIM_YONETIMI"], birlikte: [] },
@@ -33,13 +34,13 @@ export const LISANS_MODULLERI: Record<string, LisansModulu> = {
 
 export type LisansPaketi = { ad: string; surum: number; eskiSurumler: number[]; kullaniciUstSiniri: number; moduller: string[]; ekModuller: string[] };
 export const LISANS_PAKETLERI: Record<string, LisansPaketi> = {
-  BASLANGIC: { ad: "Başlangıç", surum: 5, eskiSurumler: [1, 2, 3, 4], kullaniciUstSiniri: 5,
+  BASLANGIC: { ad: "Başlangıç", surum: 6, eskiSurumler: [1, 2, 3, 4, 5], kullaniciUstSiniri: 5,
     moduller: ["BUTCE_YONETIMI", "CARI", "CEK_SENET", "DEPO_YONETIMI", "GENEL_MUHASEBE", "KASA_BANKA", "RAPORLAMA_ANALITIK", "SABIT_KIYMETLER", "SATINALMA", "SATIS_FATURALAMA", "STOK_YONETIMI"],
     ekModuller: ["E_DONUSUM"] },
-  PROFESYONEL: { ad: "Profesyonel", surum: 5, eskiSurumler: [1, 2, 3, 4], kullaniciUstSiniri: 25,
+  PROFESYONEL: { ad: "Profesyonel", surum: 6, eskiSurumler: [1, 2, 3, 4, 5], kullaniciUstSiniri: 25,
     moduller: ["BORDRO", "BUTCE_YONETIMI", "CARI", "CEK_SENET", "DEPO_YONETIMI", "GENEL_MUHASEBE", "INSAN_KAYNAKLARI", "KALITE_KONTROL", "KASA_BANKA", "LOJISTIK_SEVKIYAT", "MALIYET_MUHASEBESI", "MRP_PLANLAMA", "PROJE_YONETIMI", "RAPORLAMA_ANALITIK", "RECETE_BOM", "SABIT_KIYMETLER", "SATINALMA", "SATIS_FATURALAMA", "STOK_YONETIMI", "URETIM_YONETIMI"],
-    ekModuller: ["E_DONUSUM", "SANTIYE_YONETIMI", "YAPAY_ZEKA"] },
-  KURUMSAL: { ad: "Kurumsal", surum: 5, eskiSurumler: [1, 2, 3, 4], kullaniciUstSiniri: 250,
-    moduller: ["AUTOPILOT", "BORDRO", "BUTCE_YONETIMI", "CARI", "CEK_SENET", "DEPO_YONETIMI", "DIGITAL_TWIN", "E_DONUSUM", "GENEL_MUHASEBE", "INSAN_KAYNAKLARI", "KALITE_KONTROL", "KASA_BANKA", "LOJISTIK_SEVKIYAT", "MALIYET_MUHASEBESI", "MRP_PLANLAMA", "PROJE_YONETIMI", "RAPORLAMA_ANALITIK", "RECETE_BOM", "SABIT_KIYMETLER", "SANTIYE_YONETIMI", "SATINALMA", "SATIS_FATURALAMA", "STOK_YONETIMI", "URETIM_YONETIMI", "YAPAY_ZEKA"],
+    ekModuller: ["E_DONUSUM", "FILO_YONETIMI", "SANTIYE_YONETIMI", "YAPAY_ZEKA"] },
+  KURUMSAL: { ad: "Kurumsal", surum: 6, eskiSurumler: [1, 2, 3, 4, 5], kullaniciUstSiniri: 250,
+    moduller: ["AUTOPILOT", "BORDRO", "BUTCE_YONETIMI", "CARI", "CEK_SENET", "DEPO_YONETIMI", "DIGITAL_TWIN", "E_DONUSUM", "FILO_YONETIMI", "GENEL_MUHASEBE", "INSAN_KAYNAKLARI", "KALITE_KONTROL", "KASA_BANKA", "LOJISTIK_SEVKIYAT", "MALIYET_MUHASEBESI", "MRP_PLANLAMA", "PROJE_YONETIMI", "RAPORLAMA_ANALITIK", "RECETE_BOM", "SABIT_KIYMETLER", "SANTIYE_YONETIMI", "SATINALMA", "SATIS_FATURALAMA", "STOK_YONETIMI", "URETIM_YONETIMI", "YAPAY_ZEKA"],
     ekModuller: [] },
 };

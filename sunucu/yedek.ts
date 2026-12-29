@@ -12,9 +12,9 @@ export const YEDEK_SURUMU = 1;
 /** Geri yükleme sırası (yabancı anahtarlara göre: önce üst tablolar). */
 export const YEDEK_TABLOLARI = ["kategoriler", "etiketler", "sayfalar", "makaleler", "revizyonlar", "yonlendirmeler", "ayarlar", "medya", "demo_surumleri", "basvurular", "basvuru_notlari"] as const;
 /** Sonradan eklenen lisans tabloları: bunları içermeyen eski yedek geri yüklenirse mevcut lisans kayıtlarına DOKUNULMAZ. */
-export const LISANS_TABLOLARI = ["musteriler", "lisanslar", "lisans_talepleri", "lisans_olaylari", "kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"] as const;
-/** 0006 ile gelenler: bunlardan önce alınmış yedekte yoktur; o zaman geri yükleme bu tabloları silmez (imzalı iptal listesi kaybolmaz; kurulumlar müşteriyle birlikte düşer). Kısa ömürlü etkinleştirme kodları yedeklenmez. */
-const SONRADAN: readonly string[] = ["kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"];
+export const LISANS_TABLOLARI = ["musteriler", "lisanslar", "lisans_talepleri", "lisans_denemeleri", "lisans_olaylari", "kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"] as const;
+/** 0006 ve 0007 ile gelenler: bunlardan önce alınmış yedekte yoktur; o zaman geri yükleme bu tabloları silmez (imzalı iptal listesi kaybolmaz; kurulumlar müşteriyle birlikte düşer). Kısa ömürlü etkinleştirme kodları yedeklenmez. */
+const SONRADAN: readonly string[] = ["lisans_denemeleri", "kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"];
 const TUM_TABLOLAR = [...YEDEK_TABLOLARI, ...LISANS_TABLOLARI] as const;
 type Tablo = (typeof TUM_TABLOLAR)[number];
 

@@ -138,11 +138,41 @@ it("iptal listesi: yalnız Stüdyo imzasıyla, geçerli lisansı içermeden ve k
   assert.equal((await y.get(`${L}/ozet`)).govde.ozet.iptal_bekleyen, 0);
 });
 
-it("yedek kurulumları taşır, kodları taşımaz; 0006 öncesi yedek de geri yüklenir", async () => {
+it("yedek kurulumları taşır, kodları taşımaz; 0007 ve 0006 öncesi yedek de geri yüklenir", async () => {
   const yedek = (await y.get("/api/yonetim/yedek")).govde; assert.ok(yedek.tablolar.kurulumlar.length && yedek.tablolar.iptal_listesi.length); assert.ok(!yedek.tablolar.etkinlestirme_kodlari);
   const yukle = (g: unknown) => y.post("/api/yonetim/yedek/geri-yukle", { parola: GUCLU_PAROLA, onay: "GERİ YÜKLE", yedek: g });
   let r = await yukle(yedek); assert.equal(r.durum, 200, r.metin); assert.notEqual((await durum(b1)).durum, 401, "bağlı program bağlı kalır");
+  delete yedek.tablolar.lisans_denemeleri; r = await yukle(yedek); assert.equal(r.durum, 200, r.metin); assert.notEqual((await durum(b1)).durum, 401);
   for (const x of ["kurulumlar", "kurulum_bilgisayarlari", "iptal_listesi"]) delete yedek.tablolar[x];
   r = await yukle(yedek); assert.equal(r.durum, 200, r.metin);
   assert.ok(await t.ortam.DB.prepare("SELECT 1 FROM iptal_listesi").first(), "imzalı iptal listesi eski yedekle silinmez"); assert.equal((await durum(b1)).durum, 401);
+});
+
+it("30 günlük deneme: süre kodun kullanıldığı gün başlar, tür Stüdyo'ya ve imzalı lisansa taşınır, sonra ticari lisansa geçilir", async () => {
+  const gun = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10), f = "FRM-deneme01", b = belirtecUret(), s = studyo();
+  for (const ek of [{ omurBoyu: true }, { omurBoyu: false, bitis: gun(90) }]) assert.equal((await y.post(`${L}/musteriler/${m}/kodlar`, { paketKodu: "PROFESYONEL", maxKullanici: 5, deneme: true, ...ek })).durum, 422);
+  const k = await kodUret({ omurBoyu: false, deneme: true });
+  await t.ortam.DB.prepare("UPDATE etkinlestirme_kodlari SET olusturma = ? WHERE id = ?").bind(new Date(Date.now() - 10 * 86_400_000).toISOString(), k.id).run();   // 10 gün önce üretilmiş kod
+  const satir = (await y.get(`${L}/musteriler/${m}`)).govde.kodlar.find((x: { id: string }) => x.id === k.id); assert.equal(satir.deneme, 30); assert.equal(satir.bitis, null);
+  assert.equal((await etkinlestir(k.kod, f, b)).govde.durum, "bekliyor");
+  const talep = (await s.al("/api/studyo/talepler")).govde.talepler.find((x: { dosya: string }) => JSON.parse(x.dosya).firma_id === f), d = JSON.parse(talep.dosya);
+  assert.equal(talep.tur, "Yeni (30 günlük deneme)"); assert.equal(d.talep_surumu, 2, "eski Stüdyo bu biçimi imzalamaz"); assert.equal(d.lisans_turu, "DENEME"); assert.ok(!("guncelleme_bitis" in d));
+  assert.equal((Date.parse(d.bitis) - Date.parse(d.baslangic)) / 86_400_000, 30);
+  for (const x of ["talep_surumu", "talep_id", "tur", "lisans_turu"]) delete d[x];
+  const yuk = { ...d, surum: 1, paket_surumu: 5, olusturma: new Date().toISOString() };
+  assert.equal((await s.gonder("/api/studyo/lisans", imzali(yuk))).govde.hata, "tur", "standart imzalanan deneme kaydedilmez");
+  assert.equal((await s.gonder("/api/studyo/lisans", imzali({ ...yuk, tur: "DENEME" }))).durum, 201);
+  assert.equal(JSON.parse((await durum(b)).govde.lisans).yuk.tur, "DENEME");
+  const satis = await y.post(`${L}/talepler`, { musteriId: m, firmaId: f, paketKodu: "PROFESYONEL", maxKullanici: 5, baslangic: gun(0), omurBoyu: true }); assert.equal(satis.durum, 201, satis.metin);
+  const t2 = (await s.al("/api/studyo/talepler")).govde.talepler.find((x: { dosya: string }) => JSON.parse(x.dosya).firma_id === f), d2 = JSON.parse(t2.dosya);
+  assert.equal(d2.talep_surumu, 1); assert.ok(!("lisans_turu" in d2)); for (const x of ["talep_surumu", "talep_id", "tur"]) delete d2[x];
+  const yuk2 = { ...d2, surum: 1, paket_surumu: 5, olusturma: new Date(Date.now() + 1000).toISOString() };
+  assert.equal((await s.gonder("/api/studyo/lisans", imzali({ ...yuk2, bitis: gun(30), tur: "DENEME" }))).durum, 409); assert.equal((await s.gonder("/api/studyo/lisans", imzali(yuk2))).durum, 201);
+  assert.ok(!("tur" in JSON.parse((await durum(b, { lisansId: d.lisans_id })).govde.lisans).yuk));
+});
+
+it("eski yedekle süresi kaybolan deneme kodu sınırsız lisansa dönüşmez", async () => {
+  const k = await kodUret({ omurBoyu: false, deneme: true });
+  await t.ortam.DB.prepare("DELETE FROM lisans_denemeleri WHERE nesne_id = ?").bind(k.id).run();
+  assert.equal((await etkinlestir(k.kod, "FRM-deneme02", belirtecUret())).govde.hata, "kod");
 });

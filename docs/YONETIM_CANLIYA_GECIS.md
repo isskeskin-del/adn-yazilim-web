@@ -104,6 +104,8 @@ Telefon ve kurtarma kodları kaybolursa: iki adımlı doğrulaması açık başk
 npx wrangler d1 execute DB --remote --command "DELETE FROM iki_adim WHERE kullanici_id = (SELECT id FROM kullanicilar WHERE kullanici_adi = 'KULLANICI-ADI')"
 ```
 
+**30 günlük deneme (ADN_ERP_140):** sıra `0007_deneme.sql` (D1), Lisans Stüdyosu 2.5.0, sonra site kodu. Eski Stüdyo deneme talebini reddeder.
+
 **Kodla etkinleştirme (L4):** `0006_etkinlestirme.sql` kod gönderilmeden ÖNCE uygulanır (panel özeti ve yedek yeni tabloları okur). Yeni gizli değer gerekmez. Müşteri tarafı 0191'i içeren ERP paketini ister.
 
 Paneldeki "İptal et" tek başına programı durdurmaz: Stüdyo 2.3.0+ → 8 · Site Talepleri → "İptalleri imzala ve gönder" gerekir. Siteye bağlı program en geç bir haftada salt okunura döner; bağlı olmayan program etkilenmez.

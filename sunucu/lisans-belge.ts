@@ -6,7 +6,10 @@ import { IstekHatasi, hex } from "./yanit.ts";
 export const TALEP_TURLERI = ["Yeni", "Yenileme", "Paket değişikliği"] as const;
 export type LisansAlanlari = { lisansId: string; firmaId: string; unvan: string; paketKodu: string; moduller: string[]; maxKullanici: number; baslangic: string; bitis: string; guncellemeBitis: string | null };
 export type LisansBelgesi = LisansAlanlari & { paketSurumu: number; tur: string; imzaZamani: string; metin: string };
-export type TalepDosyasi = LisansAlanlari & { talepId: string; tur: string };
+/** `denemeGun`: süreli deneme lisansı talebi; yoksa standart lisans. */
+export type TalepDosyasi = LisansAlanlari & { talepId: string; tur: string; denemeGun?: number | null };
+/** Panelden verilen denemenin süresi (lisansın başladığı günden). */
+export const DENEME_GUN = 30;
 
 export const belgeHatasi = (m: string) => new IstekHatasi(422, "belge", m);
 export const KIMLIK = /^[A-Za-z0-9._-]{3,80}$/;
@@ -123,8 +126,8 @@ export function talepOku(metin: unknown): TalepDosyasi {
   return { ...a, talepId: kimlikDenetle(d.talep_id, "Talep numarası"), tur: d.tur as string };
 }
 
-/** Stüdyo'nun `talep-imzala` adımına verilen dosya: ERP'ninkiyle aynı alanlar. */
+/** Stüdyo'nun `talep-imzala` adımına verilen dosya: ERP'ninkiyle aynı alanlar. Deneme talebi 2. biçimdedir: türü tanımayan eski Stüdyo onu standart lisans diye imzalamaz, reddeder. */
 export const talepMetni = (t: TalepDosyasi) => JSON.stringify({
-  talep_surumu: 1, talep_id: t.talepId, lisans_id: t.lisansId, firma_id: t.firmaId, musteri: t.unvan, urun: "ADN ERP", tur: t.tur, paket_kodu: t.paketKodu,
+  ...(t.denemeGun ? { talep_surumu: 2, lisans_turu: "DENEME" } : { talep_surumu: 1 }), talep_id: t.talepId, lisans_id: t.lisansId, firma_id: t.firmaId, musteri: t.unvan, urun: "ADN ERP", tur: t.tur, paket_kodu: t.paketKodu,
   moduller: t.moduller, max_kullanici: t.maxKullanici, baslangic: t.baslangic, bitis: t.bitis, ...(t.guncellemeBitis ? { guncelleme_bitis: t.guncellemeBitis } : {}),
 }, null, 2);

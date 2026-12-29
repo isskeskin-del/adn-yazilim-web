@@ -7,7 +7,7 @@ import { IzinGerekli, useBen } from "./Kabuk";
 import { BilgiKutusu, Bos, Dugme, Rozet, SayfaBasligi, hataMetni, useBildir, useOnayla } from "./ui";
 
 export type LisansSatiri = { id: string; musteri_id: string; musteri_unvan?: string; firma_id: string; unvan: string; tur: string; paket_kodu: string; moduller: string[]; max_kullanici: number; baslangic: string; bitis: string; guncelleme_bitis: string | null; imza_zamani: string; durum: string; iptal_nedeni: string | null };
-export type TalepSatiri = Omit<LisansSatiri, "imza_zamani" | "iptal_nedeni"> & { lisans_id: string; kaynak: string; aciklama: string | null; olusturan: string | null; olusturma: string };
+export type TalepSatiri = Omit<LisansSatiri, "imza_zamani" | "iptal_nedeni"> & { lisans_id: string; deneme: number | null; kaynak: string; aciklama: string | null; olusturan: string | null; olusturma: string };
 
 export const musteriYolu = (id: string) => `/admin/lisanslar/musteri/?id=${encodeURIComponent(id)}`;
 export const paketAdi = (kod: string) => LISANS_PAKETLERI[kod]?.ad ?? kod;
@@ -86,7 +86,7 @@ export function TalepTablosu({ liste, yenile, musteriGoster }: { liste: TalepSat
           <td data-baslik="Müşteri"><div>{musteriGoster ? <a href={musteriYolu(t.musteri_id)}>{t.musteri_unvan}</a> : t.unvan}<br /><span className="yp-soluk yp-kucuk">{t.firma_id}</span></div></td>
           <td data-baslik="Talep"><div>{t.tur} <Rozet durum={t.durum === "bekliyor" ? "inceleniyor" : t.durum === "iptal" ? "arsiv" : t.durum} metin={t.durum === "bekliyor" ? "İmza bekliyor" : t.durum === "iptal" ? "İptal" : undefined} /><br />
             <span className="yp-soluk yp-kucuk">{t.kaynak === "dosya" ? "ERP dosyası" : "Panelden"} · {tarihSaat(t.olusturma)}{t.aciklama ? ` · ${t.aciklama}` : ""}</span></div></td>
-          <td data-baslik="Paket"><div><PaketHucresi l={t} /></div></td>
+          <td data-baslik="Paket"><div><PaketHucresi l={t} />{t.deneme ? <> <Rozet durum="x" metin="Deneme" /></> : null}</div></td>
           <td data-baslik="Süre"><div>{bitisMetni(t.bitis)}<br /><span className="yp-soluk yp-kucuk">{t.guncelleme_bitis ? `Güncelleme: ${tarih(t.guncelleme_bitis)}` : ""}</span></div></td>
           <td className="yp-sag">{t.durum === "bekliyor" ? <div className="yp-eylemler" style={{ justifyContent: "flex-end" }}><Dugme kucuk tur="birincil" onClick={() => dosya(t.id)}>İmza dosyasını indir</Dugme><Dugme kucuk tur="hayalet" onClick={() => iptal(t)}>İptal et</Dugme></div> : null}</td>
         </tr>

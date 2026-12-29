@@ -7,14 +7,14 @@ import { IstekHatasi, govdeJson, ipOzeti, json, metin, sha256Hex, simdi, yeniId 
 import { denetimYaz } from "./denetim.ts";
 import { basarisizGirisYaz, girisSiniriDenetle } from "./kimlik.ts";
 import { bugun, firmaSahibi, gunSonra, kisaId, musteriGetirZorunlu, olay, talepYaz } from "./lisans.ts";
-import { belgeHatasi, birYilSonra, iptalListesiDogrula, katalogDenetle, kimlikDenetle, tarihDenetle, type TalepDosyasi } from "./lisans-belge.ts";
+import { DENEME_GUN, belgeHatasi, birYilSonra, iptalListesiDogrula, katalogDenetle, kimlikDenetle, tarihDenetle, type TalepDosyasi } from "./lisans-belge.ts";
 
 const GECERLILIK_GUN = 14, AZAMI_ACIK_KOD = 10, AZAMI_BILGISAYAR = 300;
 /** Kopya şüphesi için bakılan süre; ERP haftada bir sorar. */
 export const GORULME_GUN = 30;
 const HARFLER = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", BELIRTEC = /^adnk_[A-Za-z0-9_-]{43}$/;
 
-type Kod = { id: string; musteri_id: string; tur: "yeni" | "baglanti"; ipucu: string; firma_id: string | null; paket_kodu: string; moduller: string; max_kullanici: number; bitis: string; aciklama: string | null; kullanici_id: string; son_kullanma: string; iptal: string | null };
+type Kod = { id: string; musteri_id: string; tur: "yeni" | "baglanti"; ipucu: string; firma_id: string | null; paket_kodu: string; moduller: string; max_kullanici: number; bitis: string | null; deneme: number | null; aciklama: string | null; kullanici_id: string; son_kullanma: string; iptal: string | null };
 type Kurulum = { id: string; musteri_id: string; firma_id: string; talep_lisans_id: string | null };
 
 /** Boşluk, tire ve küçük harf fark etmez; karışan harfler (I/L→1, O→0) düzeltilir. Geçersizse "". */
@@ -28,6 +28,7 @@ export function kodDuzelt(v: unknown): string {
 export async function kodUret(c: YonetimIstegi) {
   const g = await govdeJson(c.istek, 8192), db = c.ortam.DB, m = await musteriGetirZorunlu(c, c.p.id);
   if (m.durum === "pasif") throw new IstekHatasi(409, "pasif", "Pasif müşteriye kod üretilmez; önce durumunu değiştirin.");
+  const deneme = g.deneme === true && g.tur !== "baglanti";
   let firmaId: string | null = null, icerik: { paket: string; moduller: string[]; kullanici: number; bitis: string } | null = null;
   if (g.tur === "baglanti") {
     firmaId = kimlikDenetle(g.firmaId, "Firma numarası");
@@ -35,9 +36,10 @@ export async function kodUret(c: YonetimIstegi) {
   } else {
     const paket = LISANS_PAKETLERI[String(g.paketKodu)], ekler = Array.isArray(g.ekModuller) ? g.ekModuller.map(String) : [], kullanici = Number(g.maxKullanici);
     if (!paket) throw belgeHatasi("Paket seçilmedi.");
+    if (deneme && (g.omurBoyu || g.bitis)) throw belgeHatasi(`Deneme ${DENEME_GUN} gündür; ömür boyu ya da bitiş tarihiyle birlikte seçilemez.`);
     if (ekler.some((e) => !paket.ekModuller.includes(e))) throw belgeHatasi("Seçilen ek modül bu pakete satılamaz.");
     if (!Number.isInteger(kullanici) || kullanici <= 0) throw belgeHatasi("Kullanıcı sayısı pozitif tam sayı olmalı.");
-    icerik = { paket: String(g.paketKodu), moduller: [...paket.moduller, ...new Set(ekler)].sort(), kullanici, bitis: g.omurBoyu ? SINIRSIZ_BITIS : tarihDenetle(g.bitis, "Bitiş") };
+    icerik = { paket: String(g.paketKodu), moduller: [...paket.moduller, ...new Set(ekler)].sort(), kullanici, bitis: deneme ? gunSonra(DENEME_GUN) : g.omurBoyu ? SINIRSIZ_BITIS : tarihDenetle(g.bitis, "Bitiş") };
     if (icerik.bitis <= gunSonra(GECERLILIK_GUN)) throw belgeHatasi("Lisansın bitişi, kodun geçerlilik süresinden sonra olmalı.");
     katalogDenetle({ lisansId: "", firmaId: "", unvan: m.unvan, paketKodu: icerik.paket, moduller: icerik.moduller, maxKullanici: kullanici, baslangic: bugun(), bitis: icerik.bitis, guncellemeBitis: null }, true);
   }
@@ -47,9 +49,10 @@ export async function kodUret(c: YonetimIstegi) {
   const sonKullanma = new Date(Date.now() + GECERLILIK_GUN * 86_400_000).toISOString();
   await db.batch([
     db.prepare(`INSERT INTO etkinlestirme_kodlari (id, musteri_id, ozet, ipucu, tur, firma_id, paket_kodu, moduller, max_kullanici, bitis, aciklama, kullanici_id, olusturan, olusturma, son_kullanma) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-      .bind(id, m.id, await sha256Hex(ham), ham.slice(8), firmaId ? "baglanti" : "yeni", firmaId, icerik?.paket ?? null, icerik ? JSON.stringify(icerik.moduller) : null, icerik?.kullanici ?? null, icerik?.bitis ?? null,
+      .bind(id, m.id, await sha256Hex(ham), ham.slice(8), firmaId ? "baglanti" : "yeni", firmaId, icerik?.paket ?? null, icerik ? JSON.stringify(icerik.moduller) : null, icerik?.kullanici ?? null, deneme ? null : icerik?.bitis ?? null,
         metin(g.aciklama, 300, "aciklama") || null, c.k.id, c.k.kullaniciAdi, z, sonKullanma),
-    olay(c, m.id, null, firmaId ? `Bağlantı kodu üretildi (…${ham.slice(8)}, ${firmaId})` : `Etkinleştirme kodu üretildi (…${ham.slice(8)}): ${LISANS_PAKETLERI[icerik!.paket]!.ad}, ${icerik!.kullanici} kullanıcı`),
+    ...(deneme ? [db.prepare("INSERT INTO lisans_denemeleri (nesne_id, gun) VALUES (?, ?)").bind(id, DENEME_GUN)] : []),   // bitiş, kod kullanılınca hesaplanır
+    olay(c, m.id, null, firmaId ? `Bağlantı kodu üretildi (…${ham.slice(8)}, ${firmaId})` : `${deneme ? `${DENEME_GUN} günlük deneme` : "Etkinleştirme"} kodu üretildi (…${ham.slice(8)}): ${LISANS_PAKETLERI[icerik!.paket]!.ad}, ${icerik!.kullanici} kullanıcı`),
   ]);
   await denetimYaz(c.ortam, c.istek, c.k, "etkinlestirme.kod-uret", "etkinlestirme-kodu", id, { musteri: m.id, tur: firmaId ? "baglanti" : "yeni" });
   return json({ id, kod: `ADN-${ham.slice(0, 4)}-${ham.slice(4, 8)}-${ham.slice(8)}`, sonKullanma }, 201);
@@ -112,10 +115,10 @@ export async function etkinlestir(c: AcikIstek) {
   const bilgi = programBilgisi(g), firmaId = kimlikDenetle(g.firmaId, "Firma numarası"), unvan = metin(g.unvan, 200, "unvan", true), belirtec = String(g.belirtec);
   if (!BELIRTEC.test(belirtec)) throw new IstekHatasi(422, "dogrulama", "Program bilgisi geçersiz.");
   const ozet = await sha256Hex(belirtec), kodu = kodDuzelt(g.kod);
-  const k = kodu ? await db.prepare("SELECT k.* FROM etkinlestirme_kodlari k JOIN musteriler m ON m.id = k.musteri_id AND m.durum <> 'pasif' WHERE k.ozet = ?").bind(await sha256Hex(kodu)).first<Kod>() : null;
+  const k = kodu ? await db.prepare("SELECT k.*, d.gun AS deneme FROM etkinlestirme_kodlari k LEFT JOIN lisans_denemeleri d ON d.nesne_id = k.id JOIN musteriler m ON m.id = k.musteri_id AND m.durum <> 'pasif' WHERE k.ozet = ?").bind(await sha256Hex(kodu)).first<Kod>() : null;
   const kullanan = k ? await db.prepare("SELECT id, musteri_id, firma_id, talep_lisans_id, belirtec_ozet, iptal FROM kurulumlar WHERE kod_id = ?").bind(k.id).first<Kurulum & { belirtec_ozet: string; iptal: string | null }>() : null;
   if (kullanan && kullanan.belirtec_ozet === ozet && kullanan.firma_id === firmaId && !kullanan.iptal) return durumYaniti(c, kullanan, null);   // yanıtı kaybolan aynı istek
-  if (!k || kullanan || k.iptal || k.son_kullanma <= simdi()) {
+  if (!k || kullanan || k.iptal || k.son_kullanma <= simdi() || (k.tur === "yeni" && !k.deneme && !k.bitis)) {   // son koşul: eski yedek geri yüklenince süresi bilinmeyen deneme kodu
     await basarisizGirisYaz(c.ortam, ad1, ad2);
     throw new IstekHatasi(422, "kod", "Kod geçersiz, süresi dolmuş ya da daha önce kullanılmış. Kodu denetleyin; olmazsa ADN Yazılım'dan yeni kod isteyin.");
   }
@@ -134,9 +137,10 @@ export async function etkinlestir(c: AcikIstek) {
   if (k.tur === "yeni") {
     if (await db.prepare("SELECT 1 FROM lisanslar WHERE firma_id = ? AND durum = 'aktif'").bind(firmaId).first()) throw new IstekHatasi(409, "lisans-var", "Bu firmanın geçerli lisansı zaten var. ADN Yazılım'dan mevcut lisans için bağlantı kodu isteyin.");
     if (bilgi.kullanici > k.max_kullanici) throw new IstekHatasi(409, "kullanici", `Lisans ${k.max_kullanici} kullanıcı için; programda ${bilgi.kullanici} etkin kullanıcı var. Fazla kullanıcıları pasif yapıp yeniden deneyin ya da ADN Yazılım'la görüşün.`);
+    const bitis = k.deneme ? gunSonra(k.deneme) : k.bitis!;
     lisansId = kisaId("LIC", 16);
     const t: TalepDosyasi = { talepId: kisaId("TLP", 12), lisansId, firmaId, unvan, tur: "Yeni", paketKodu: k.paket_kodu, moduller: JSON.parse(k.moduller), maxKullanici: k.max_kullanici,
-      baslangic: bugun(), bitis: k.bitis, guncellemeBitis: k.bitis === SINIRSIZ_BITIS ? birYilSonra(bugun()) : null };
+      baslangic: bugun(), bitis, guncellemeBitis: bitis === SINIRSIZ_BITIS ? birYilSonra(bugun()) : null, denemeGun: k.deneme };
     katalogDenetle(t, true);
     await talepYaz(s, { id: k.musteri_id }, t, "panel", [`Kodla etkinleştirme (…${k.ipucu})`, k.aciklama].filter(Boolean).join(" · "), kayit(lisansId));
   } else {

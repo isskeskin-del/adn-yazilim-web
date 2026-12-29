@@ -41,6 +41,7 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 - **Katalog yenilendi (2026-12-28):** 36 sayfa (Reçete Stüdyosu, Filo, İşe Alım ve SGK teşvikleri, Tebligat; 26 modül). Kaynak `D:\ADN\KATALOG_2026_12_28`; kapak dosyası tarihli adla (`katalog-kapak-2026-12-28.webp`).
 
 - **ADN ERP 130 sürümü (2026-12-28):** yeni yetenekler "Mevcut"; Filo ve iş makinesi sektör sayfası (`scripts/d1/filo-sayfasi.sql`, push'tan ÖNCE D1'e); Filo ayrı modül (26 modül, katalog sürümü 6); ekranlar yenilendi, sonradan çekilenler `scripts/images/ek-ekranlar.mjs`. Demolar `18.0.4-gida` (güncel) ve `18.0.2-demo`; dosyalar 245 MB (gömülü tarayıcı). Katalog PDF'i 24.12 sürümüdür, yenilenmedi.
+- **Demolar yenilendi (2026-12-29):** `18.0.5-gida` (güncel) ve `18.0.3-demo`; öncekiler arşivde. ERP şeması 283.
 
 ## Bilinmesi gerekenler
 

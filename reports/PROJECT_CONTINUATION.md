@@ -41,6 +41,7 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 - **Katalog yenilendi (2026-12-28):** 36 sayfa (Reçete Stüdyosu, Filo, İşe Alım ve SGK teşvikleri, Tebligat; 26 modül). Kaynak `D:\ADN\KATALOG_2026_12_28`; kapak dosyası tarihli adla (`katalog-kapak-2026-12-28.webp`).
 
 - **ADN ERP 130 sürümü (2026-12-28):** yeni yetenekler "Mevcut"; Filo ve iş makinesi sektör sayfası (`scripts/d1/filo-sayfasi.sql`, push'tan ÖNCE D1'e); Filo ayrı modül (26 modül, katalog sürümü 6); ekranlar yenilendi, sonradan çekilenler `scripts/images/ek-ekranlar.mjs`. Demolar `18.0.4-gida` (güncel) ve `18.0.2-demo`; dosyalar 245 MB (gömülü tarayıcı). Katalog PDF'i 24.12 sürümüdür, yenilenmedi.
+- **Demolar yenilendi (2027-01-02):** `18.0.4-demo` (güncel) ve `18.0.6-gida`; öncekiler arşivde. ERP şeması 296.
 - **Demolar yenilendi (2026-12-29):** `18.0.5-gida` (güncel) ve `18.0.3-demo`; öncekiler arşivde. ERP şeması 283.
 - **30 günlük deneme (ADN_ERP_140, 2026-12-29):** etkinleştirme kodunda "Kullanım süresi"; D1 `0007_deneme.sql` uygulandı. Lisans Stüdyosu 2.5.0 gerekir (2.4.0 deneme talebini reddeder). Yerel zincir denemesi: `tests/e2e/lisans-sunucusu.ts`.
 
@@ -66,3 +67,5 @@ Yeni oturumda önce bunu oku, sonra `docs/MASTER_PROMPT.md` (tam talimat).
 2. Yönetim paneli canlıya geçişi: docs/YONETIM_CANLIYA_GECIS.md (Cloudflare D1/R2, Secret'lar, ilk yönetici) — kullanıcı onayıyla.
 3. Alan adı / barındırma / form teslim yöntemi kararı → docs/DEPLOYMENT_GUIDE.md.
 4. İsteğe bağlı: İngilizce sürüm (site.ts diller), daha fazla makale, NVDA ile elle erişilebilirlik turu.
+
+- **Program parolası sıfırlama (ADN_ERP_185, 2027-01-02):** `sunucu/parola.ts`, sayfa `/parola/` (noindex), D1 `0008` (push'tan ÖNCE), gizli değişken `PAROLA_ANAHTARI` (değiştirilmez: değişirse kullanıcılar kurtarma e-postasını yeniden bağlar), uçlar `/api/parola/{kayit,kayit-onay,kaldir,iste,goster}`. Site parola görmez. ERP tarafı `erp_app/parola_kurtarma.py` (yeni paket gerekir).

@@ -114,7 +114,7 @@ describe("müşteri ve talep", () => {
 
   it("panel talebi ERP kurallarını uygular: ömür boyu + ilk yıl güncelleme", async () => {
     const g = { musteriId: m, firmaId: "FRM-test0001", paketKodu: "BASLANGIC", ekModuller: ["E_DONUSUM"], maxKullanici: 5, baslangic: BUGUN, omurBoyu: true };
-    for (const [ek, neden] of [[{ maxKullanici: 6 }, "kullanıcı sınırı"], [{ ekModuller: ["YAPAY_ZEKA"] }, "paket dışı modül"], [{ baslangic: "2999-01-01" }, "gelecek başlangıç"], [{ baslangic: "2026-02-30" }, "olmayan gün"], [{ firmaId: "a b" }, "firma no"], [{ omurBoyu: false, bitis: "2020-01-01" }, "ters tarih"]] as const)
+    for (const [ek, neden] of [[{ maxKullanici: 6 }, "kullanıcı sınırı"], [{ ekModuller: ["OLMAYAN_MODUL"] }, "satılmayan modül"], [{ ekModuller: ["SANTIYE_YONETIMI"] }, "gereken modülü eksik"], [{ baslangic: "2999-01-01" }, "gelecek başlangıç"], [{ baslangic: "2026-02-30" }, "olmayan gün"], [{ firmaId: "a b" }, "firma no"], [{ omurBoyu: false, bitis: "2020-01-01" }, "ters tarih"]] as const)
       assert.equal((await y.post(`${L}/talepler`, { ...g, ...ek })).durum, 422, neden);
     const r = await y.post(`${L}/talepler`, g);
     assert.equal(r.durum, 201, r.metin);

@@ -34,7 +34,7 @@ export default function Moduller() {
       <section className="kap bolum" aria-labelledby="gel-b">
         {ONE_CIKAN_YETENEKLER.length ? <>
           <h2 id="gel-b" className="baslik-2 alt-bosluk-5">Modüllerin içinde öne çıkanlar</h2>
-          <p className="metin alt-bosluk-6">Filo ve Makine Yönetimi ayrı bir modüldür: Kurumsal pakete dahildir, Profesyonel pakete eklenebilir. Diğerleri ilgili modüllerin içinde gelir, ayrı lisans istemez. Demo görüşmesinde kendi işinizden bir örnekle gösterebiliriz.</p>
+          <p className="metin alt-bosluk-6">Filo ve Makine Yönetimi ayrı bir modüldür: Kurumsal pakete dahildir, diğer paketlere eklenebilir. Diğerleri ilgili modüllerin içinde gelir, ayrı lisans istemez. Demo görüşmesinde kendi işinizden bir örnekle gösterebiliriz.</p>
           <div className="tablo-kap"><table className="tablo"><thead><tr><th scope="col">Yetenek</th><th scope="col">Kapsam</th><th scope="col">Durum</th></tr></thead>
             <tbody>{ONE_CIKAN_YETENEKLER.map((g) => <tr key={g.ad}><th scope="row">{g.ad}</th><td>{g.aciklama}</td><td><Durum kod="mevcut" /></td></tr>)}</tbody></table></div>
           <div className="ekran-satirlari ust-bosluk-7">

@@ -49,6 +49,7 @@ export interface Ortam {
   YEDEK_ANAHTARI?: string;        // otomatik yedek betiği için salt okunur erişim
   YAYIN_TETIK_URL?: string;       // Pages "deploy hook" adresi
   IKI_ADIM_ANAHTARI?: string;     // iki adımlı doğrulama gizli anahtarlarını şifreler (en az 32 karakter); değişirse herkes yeniden kurar
+  PAROLA_ANAHTARI?: string;       // program parola kurtarma kodlarını şifreler (en az 32 karakter); değişirse kullanıcılar e-postasını yeniden bağlar
   IP_TUZU?: string;               // IP özetleri için tuz
   IZINLI_KOKENLER?: string;
   TURNSTILE_SECRET?: string;

@@ -7,6 +7,8 @@ YEDEK_ANAHTARI=
 IP_TUZU=
 # İki adımlı doğrulama gizli anahtarlarını şifreler (en az 32 karakter). Değişirse herkes iki adımlı doğrulamayı yeniden kurar:
 IKI_ADIM_ANAHTARI=
+# ADN ERP / ADN İK parola kurtarma kodlarını şifreler (en az 32 karakter). Değişirse kullanıcılar kurtarma e-postasını yeniden bağlar:
+PAROLA_ANAHTARI=
 # Lisans Stüdyosu'nun AÇIK anahtarı (lisans_genel.pem içeriği; satır sonları \n). Gizli değildir. ÖZEL anahtar buraya ASLA yazılmaz:
 LISANS_GENEL_ANAHTAR=
 # Yerelde form/panel isteklerinin kökeni (virgülle ayrılmış):

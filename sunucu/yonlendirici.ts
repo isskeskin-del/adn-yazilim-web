@@ -17,6 +17,7 @@ import * as IA from "./iki-adim.ts";
 import * as L from "./lisans.ts";
 import * as ST from "./studyo.ts";
 import * as E from "./etkinlestirme.ts";
+import * as PK from "./parola.ts";
 
 type Yontem = "GET" | "POST" | "PUT" | "DELETE";
 type Rota =
@@ -38,6 +39,11 @@ export const ROTALAR: Rota[] = [
   { y: P, yol: "/api/studyo/iptal-listesi", acik: ST.studyoIptalListesi },
   { y: P, yol: "/api/erp/etkinlestir", acik: E.etkinlestir },     // tek kullanımlık kod; deneme sayısı sınırlı
   { y: P, yol: "/api/erp/durum", acik: E.kurulumDurumu },         // Bearer: kurulumun kendi belirteci
+  { y: P, yol: "/api/parola/kayit", acik: PK.parolaKayit },       // ADN ERP / ADN İK "parolamı unuttum"; deneme sayısı sınırlı
+  { y: P, yol: "/api/parola/kayit-onay", acik: PK.parolaKayitOnay },
+  { y: P, yol: "/api/parola/kaldir", acik: PK.parolaKaldir },
+  { y: P, yol: "/api/parola/iste", acik: PK.parolaIste },
+  { y: P, yol: "/api/parola/goster", acik: PK.parolaGoster },
   { y: G, yol: "/api/yonetim/kurulum", acik: K.kurulumDurumu },
   { y: P, yol: "/api/yonetim/kurulum", acik: K.kurulum },
   { y: P, yol: "/api/yonetim/giris", acik: K.giris },

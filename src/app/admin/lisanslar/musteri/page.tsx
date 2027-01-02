@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { LISANS_PAKETLERI, SINIRSIZ_BITIS } from "@/lib/lisans-katalogu";
 import { ApiHatasi, al, gonder, guncelle, sil, tarihSaat } from "@/yonetim/api";
 import { KodFormu, KodListesi, KurulumTablosu, type KodSatiri, type KurulumSatiri } from "@/yonetim/etkinlestirme";
-import { DosyaYukle, LisansKapisi, LisansTablosu, TalepTablosu, modulAdi, musteriYolu, type LisansSatiri, type TalepSatiri } from "@/yonetim/lisans";
+import { ekleriUyarla } from "@/lib/ek-modul";
+import { EkModulSecimi } from "@/yonetim/ek-moduller";
+import { DosyaYukle, LisansKapisi, LisansTablosu, TalepTablosu, musteriYolu, type LisansSatiri, type TalepSatiri } from "@/yonetim/lisans";
 import { Alan, Dugme, HataKutusu, Kart, Onay, SayfaBasligi, Secim, Yukleniyor, hataMetni, useBildir, useOnayla, useSorgu, useVeri } from "@/yonetim/ui";
 
 type Musteri = { id: string; unvan: string; yetkili: string | null; eposta: string | null; telefon: string | null; vergi_no: string | null; sehir: string | null; notlar: string | null; durum: string; basvuru_id: string | null; olusturma: string };
@@ -103,7 +105,7 @@ function TalepFormu({ musteri, lisanslar, kapat, olustu }: { musteri: Musteri; l
     baslangic: l?.baslangic ?? bugun(), omurBoyu: !l || l.bitis === SINIRSIZ_BITIS, bitis: l && l.bitis !== SINIRSIZ_BITIS ? l.bitis : "", guncellemeBitis: "", aciklama: "",
   });
   const [f, setF] = useState(() => doldur(lisanslar[0])), [secim, setSecim] = useState(lisanslar[0]?.firma_id ?? "");
-  const bildir = useBildir(), paket = LISANS_PAKETLERI[f.paketKodu]!, mevcut = lisanslar.find((l) => l.firma_id === secim);
+  const bildir = useBildir(), mevcut = lisanslar.find((l) => l.firma_id === secim);
   const kaydet = async () => {
     try { await gonder("lisans/talepler", { ...f, musteriId: musteri.id, maxKullanici: Number(f.maxKullanici) }); bildir("basari", "Talep oluşturuldu. İmza dosyasını indirip Lisans Stüdyosu'nda imzalayın."); olustu(); }
     catch (e) { bildir("hata", hataMetni(e)); }
@@ -115,11 +117,10 @@ function TalepFormu({ musteri, lisanslar, kapat, olustu }: { musteri: Musteri; l
           secenekler={[...lisanslar.map((l) => ({ deger: l.firma_id, ad: `${l.unvan} (${l.firma_id})` })), { deger: "", ad: "Başka bir firma" }]} /> : null}
         <Alan etiket="Firma no" zorunlu salt={Boolean(mevcut)} azami={80} yerTutucu="FRM-…" deger={f.firmaId} degistir={(v) => setF({ ...f, firmaId: v })} ipucu="Müşterinin ERP'sinden gelen talep dosyasında yazar. Dosya varsa “Dosya yükle” daha kolaydır." />
         <Alan etiket="Lisanstaki unvan" zorunlu azami={200} deger={f.unvan} degistir={(v) => setF({ ...f, unvan: v })} />
-        <Secim etiket="Paket" deger={f.paketKodu} degistir={(v) => setF({ ...f, paketKodu: v, ekModuller: f.ekModuller.filter((k) => LISANS_PAKETLERI[v]!.ekModuller.includes(k)) })}
+        <Secim etiket="Paket" deger={f.paketKodu} degistir={(v) => setF({ ...f, paketKodu: v, ekModuller: ekleriUyarla(v, f.ekModuller) })}
           secenekler={Object.entries(LISANS_PAKETLERI).map(([k, p]) => ({ deger: k, ad: `${p.ad} (en fazla ${p.kullaniciUstSiniri} kullanıcı)` }))} />
         <Alan etiket="Kullanıcı sayısı" tip="number" zorunlu deger={f.maxKullanici} degistir={(v) => setF({ ...f, maxKullanici: v })} />
-        <div className="yp-alan yp-alan--genis"><span className="yp-soluk yp-kucuk">Ek modüller</span>
-          {paket.ekModuller.length ? paket.ekModuller.map((k) => <Onay key={k} etiket={modulAdi(k)} deger={f.ekModuller.includes(k)} degistir={(v) => setF({ ...f, ekModuller: v ? [...f.ekModuller, k] : f.ekModuller.filter((x) => x !== k) })} />) : <p>{paket.ad} paketinde tüm modüller var.</p>}</div>
+        <EkModulSecimi paketKodu={f.paketKodu} secili={f.ekModuller} degistir={(ekModuller) => setF({ ...f, ekModuller })} />
         <Alan etiket="Başlangıç" tip="date" zorunlu deger={f.baslangic} degistir={(v) => setF({ ...f, baslangic: v })} />
         <div className="yp-alan"><Onay etiket="Ömür boyu kullanım" ipucu="tek seferlik satış" deger={f.omurBoyu} degistir={(v) => setF({ ...f, omurBoyu: v })} /></div>
         {!f.omurBoyu ? <Alan etiket="Bitiş" tip="date" zorunlu deger={f.bitis} degistir={(v) => setF({ ...f, bitis: v })} /> : null}

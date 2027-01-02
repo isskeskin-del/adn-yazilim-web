@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { LISANS_PAKETLERI, SINIRSIZ_BITIS } from "@/lib/lisans-katalogu";
+import { ekleriUyarla } from "@/lib/ek-modul";
+import { EkModulSecimi } from "./ek-moduller";
 import { gonder, sil, tarih, tarihSaat } from "./api";
-import { bitisMetni, modulAdi, musteriYolu, paketAdi, type LisansSatiri } from "./lisans";
-import { Alan, BilgiKutusu, Bos, Dugme, HataKutusu, Kart, Onay, Rozet, Secim, Yukleniyor, hataMetni, useBildir, useOnayla, useVeri } from "./ui";
+import { bitisMetni, musteriYolu, paketAdi, type LisansSatiri } from "./lisans";
+import { Alan, BilgiKutusu, Bos, Dugme, HataKutusu, Kart, Rozet, Secim, Yukleniyor, hataMetni, useBildir, useOnayla, useVeri } from "./ui";
 
 export type KodSatiri = { id: string; ipucu: string; tur: string; firma_id: string | null; paket_kodu: string | null; max_kullanici: number | null; bitis: string | null; deneme: number | null; aciklama: string | null; olusturan: string; olusturma: string; son_kullanma: string; kullanildi: string | null; iptal: string | null };
 export type KurulumSatiri = { id: string; musteri_id: string; musteri_unvan: string; firma_id: string; unvan: string; surum: string; kullanici_sayisi: number; yuklu_lisans_id: string | null; ilk: string; son: string; lisans_id: string | null; max_kullanici: number | null; bilgisayar_sayisi: number; sunucu_sayisi: number; uyari: "kopya" | "bilgisayar" | null };
@@ -13,7 +15,7 @@ type Sure = "omur" | "deneme" | "tarih";
 export function KodFormu({ musteriId, lisanslar, kapat, olustu }: { musteriId: string; lisanslar: LisansSatiri[]; kapat: () => void; olustu: () => void }) {
   const [f, setF] = useState({ firmaId: lisanslar[0]?.firma_id ?? "", paketKodu: "BASLANGIC", ekModuller: [] as string[], maxKullanici: String(LISANS_PAKETLERI.BASLANGIC!.kullaniciUstSiniri), sure: "omur" as Sure, bitis: "", aciklama: "" });
   const [kod, setKod] = useState<{ kod: string; sonKullanma: string } | null>(null);
-  const bildir = useBildir(), paket = LISANS_PAKETLERI[f.paketKodu]!, baglanti = Boolean(f.firmaId);
+  const bildir = useBildir(), baglanti = Boolean(f.firmaId);
   const uret = async () => {
     try { setKod(await gonder(`lisans/musteriler/${musteriId}/kodlar`, { ...f, omurBoyu: f.sure === "omur", deneme: f.sure === "deneme", bitis: f.sure === "tarih" ? f.bitis : "", tur: baglanti ? "baglanti" : "yeni", maxKullanici: Number(f.maxKullanici) })); olustu(); } catch (e) { bildir("hata", hataMetni(e)); }
   };
@@ -33,11 +35,10 @@ export function KodFormu({ musteriId, lisanslar, kapat, olustu }: { musteriId: s
           secenekler={[...lisanslar.map((l) => ({ deger: l.firma_id, ad: `Mevcut lisansı programa bağla: ${l.unvan} (${l.firma_id})` })), { deger: "", ad: "Yeni bir firma için lisans" }]} /> : null}
         {!baglanti ? (
           <>
-            <Secim etiket="Paket" deger={f.paketKodu} degistir={(v) => setF({ ...f, paketKodu: v, ekModuller: f.ekModuller.filter((k) => LISANS_PAKETLERI[v]!.ekModuller.includes(k)) })}
+            <Secim etiket="Paket" deger={f.paketKodu} degistir={(v) => setF({ ...f, paketKodu: v, ekModuller: ekleriUyarla(v, f.ekModuller) })}
               secenekler={Object.entries(LISANS_PAKETLERI).map(([k, p]) => ({ deger: k, ad: `${p.ad} (en fazla ${p.kullaniciUstSiniri} kullanıcı)` }))} />
             <Alan etiket="Kullanıcı sayısı" tip="number" zorunlu deger={f.maxKullanici} degistir={(maxKullanici) => setF({ ...f, maxKullanici })} />
-            <div className="yp-alan yp-alan--genis"><span className="yp-soluk yp-kucuk">Ek modüller</span>
-              {paket.ekModuller.length ? paket.ekModuller.map((k) => <Onay key={k} etiket={modulAdi(k)} deger={f.ekModuller.includes(k)} degistir={(v) => setF({ ...f, ekModuller: v ? [...f.ekModuller, k] : f.ekModuller.filter((x) => x !== k) })} />) : <p>{paket.ad} paketinde tüm modüller var.</p>}</div>
+            <EkModulSecimi paketKodu={f.paketKodu} secili={f.ekModuller} degistir={(ekModuller) => setF({ ...f, ekModuller })} />
             <Secim etiket="Kullanım süresi" deger={f.sure} degistir={(v) => setF({ ...f, sure: v as Sure })}
               secenekler={[{ deger: "omur", ad: "Ömür boyu (satış)" }, { deger: "deneme", ad: "30 günlük deneme" }, { deger: "tarih", ad: "Belirli bir tarihe kadar" }]} />
             <p className="yp-soluk yp-kucuk yp-alan--genis">{f.sure === "deneme" ? "30 gün, müşteri kodu programa yazdığı gün başlar. Satın alırsa aynı veriyle devam eder." : f.sure === "omur" ? "Tek seferlik satış. İlk yılın güncelleme hakkı, kodun programa yazıldığı gün başlar." : "Lisans seçtiğiniz günün sonunda biter."}</p>
